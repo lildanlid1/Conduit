@@ -28,8 +28,8 @@ for (const [at, text] of inserts) out = out.slice(0, at) + text + out.slice(at);
 const script = `var __M=[];for(var q=0;q<${labels.length};q++)__M.push(0);var __now=Date.now,__t;
 var SRC=${JSON.stringify(out)},PLAIN=${JSON.stringify(code)},WRAP="(function(){"+PLAIN+"\\n})";
 var c0=Date.now();for(var i=0;i<${runs};i++)(0,eval)(WRAP);var compile=(Date.now()-c0)/${runs};
-var f0=Date.now();for(var i=0;i<${runs};i++){delete globalThis.__venusPatches;delete globalThis.__d;(0,eval)(PLAIN);}var full=(Date.now()-f0)/${runs};
-for(var i=0;i<${runs};i++){delete globalThis.__venusPatches;delete globalThis.__d;__t=__now();(0,eval)(SRC);}
+var f0=Date.now();for(var i=0;i<${runs};i++){delete globalThis.__conduitPatches;delete globalThis.__d;(0,eval)(PLAIN);}var full=(Date.now()-f0)/${runs};
+for(var i=0;i<${runs};i++){delete globalThis.__conduitPatches;delete globalThis.__d;__t=__now();(0,eval)(SRC);}
 var L=${JSON.stringify(labels)},idx=[];for(var k=0;k<L.length;k++)idx.push(k);idx.sort(function(a,b){return __M[b]-__M[a]});
 var tot=0;for(var k=0;k<L.length;k++)tot+=__M[k];
 print("full eval "+full.toFixed(2)+" ms = compile ~"+compile.toFixed(2)+" ms + run; statements measured "+(tot/${runs}).toFixed(2)+" ms over "+L.length);

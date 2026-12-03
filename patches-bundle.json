@@ -1,8 +1,9 @@
 {
-  "created_at": "2026-11-04T05:26:26",
-  "description": "### \ud83d\ude80 Updated App Support\n\n* **Discord:** Add support for `351.11 - Stable` using the Venus Patches 1.21.1 port\n\n### \u2728 New Features\n\n* **Discord - Rich Presence:** Publish custom activity names, details, images and elapsed time, with device-image uploads to a chosen channel\n* **Discord:** Include upstream listening, background media, file compression, expression cloning and expanded raw-data tools\n\n### \ud83d\udc1b Bug Fixes\n\n* **Discord - Unlock Discord experiments:** Fixed startup staff checks loading UserStore during initialization and unlocking inside connection dispatch\n\n### \ud83d\udd27 Improvements\n\n* **Discord - Conduit settings:** Rename the interface to Conduit and show emojis directly in Server info with hold-to-save previews\n* **Discord - View raw data:** Replace Inspect message JSON with the broader upstream inspector and migrate its enabled setting\n* **Discord:** Incorporate upstream 1.21.1 fixes for media playback, long messages, uploads, invite pausing and message-bar layout\n",
-  "download_url": "https://github.com/lildanlid1/Cordly/releases/download/v1.25.0/patches-1.25.0.mpp",
-  "page_url": "https://github.com/lildanlid1/Cordly/releases/tag/v1.25.0",
+  "created_at": "2026-12-04T09:04:00",
+  "description": "### 🚀 Updated App Support\n\n* **Discord:** Upgrade the audited patch target to `355.10 - Stable` (`355010`)\n\n### ✨ New Features\n\n* **Discord:** Expand Conduit to 170 patches, adding 91 features across chat, servers, profiles, privacy, appearance, voice and core tools\n* **Discord - Conduit Hub:** Add custom wallpapers, local add-ons, Rich Presence Studio, Quest Studio, badge tools, presets, diagnostics and performance controls\n\n### 🔧 Improvements\n\n* **Discord - Conduit:** Rebrand source files, runtime assets, package namespace, settings, build scripts and feature listings under Conduit\n* **Discord:** Publish a category-grouped catalogue of all 170 selectable features",
+  "download_url": "https://github.com/lildanlid1/Conduit/releases/download/v1.26.0/patches-1.26.0.mpp",
+  "page_url": "https://github.com/lildanlid1/Conduit/releases/tag/v1.26.0",
+  "public_key": "",
   "signature_download_url": "",
-  "version": "1.25.0"
+  "version": "1.26.0"
 }

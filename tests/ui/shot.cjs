@@ -1,4 +1,4 @@
-// Draws Conduit pages with the real bootstrap.js and saves screenshots (see AGENTS.md, "Seeing the UI").
+// Draws conduit pages with the real bootstrap.js and saves screenshots (see AGENTS.md, "Seeing the UI").
 //   node tests/ui/shot.cjs <name> '<query>' [<name> '<query>' ...]     -> work/ui/shots/<name>.png
 //   node tests/ui/shot.cjs --all [suffix] ['<extra query>']              -> every page, off and on
 //   node tests/ui/shot.cjs --scenes [suffix] ['<extra query>']           -> every Discord scene (scenes.jsx)
@@ -8,9 +8,9 @@ const { chromium } = require("../../work/ui/node_modules/playwright-core");
 const { execFileSync } = require("child_process");
 const http = require("http"), fs = require("fs"), path = require("path");
 const ROOT = path.resolve(__dirname, "../.."), UI = path.join(ROOT, "work/ui");
-// Every option page, read from bootstrap.js's withOptions(group, key, "VENUS_ID", ...) calls, so --all never misses a new one.
-const PAGES = [...fs.readFileSync(path.join(ROOT, "patches/src/main/resources/venus/bootstrap.js"), "utf8")
-  .matchAll(/withOptions\("[a-z]+",\s*"(\w+)",\s*"VENUS_(\w+)"/g)].map(m => m[2] + ":" + m[1]);
+// Every option page, read from bootstrap.js's withOptions(group, key, "conduit_ID", ...) calls, so --all never misses a new one.
+const PAGES = [...fs.readFileSync(path.join(ROOT, "patches/src/main/resources/conduit/bootstrap.js"), "utf8")
+  .matchAll(/withOptions\("[a-z]+",\s*"(\w+)",\s*"conduit_(\w+)"/g)].map(m => m[2] + ":" + m[1]);
 // Every scene, read from SCENE_SETTINGS in scenes.jsx.
 const SCENES = [...(/SCENE_SETTINGS = \{([\s\S]*?)\n\};/.exec(fs.readFileSync(path.join(__dirname, "scenes.jsx"), "utf8")) || [, ""])[1]
   .matchAll(/(?:^|[\s,])(\w+): \{/g)].map(m => m[1]);
@@ -18,17 +18,17 @@ const SCENES = [...(/SCENE_SETTINGS = \{([\s\S]*?)\n\};/.exec(fs.readFileSync(pa
 function build() {
   if (!fs.existsSync(path.join(UI, "tokens.json"))) throw new Error("Run sh tests/ui/setup.sh first");
   fs.mkdirSync(path.join(UI, "i18n"), { recursive: true });
-  for (const f of fs.readdirSync(path.join(ROOT, "patches/src/main/resources/venus/i18n"))) if (f.endsWith(".json"))
-    fs.copyFileSync(path.join(ROOT, "patches/src/main/resources/venus/i18n", f), path.join(UI, "i18n", f));
+  for (const f of fs.readdirSync(path.join(ROOT, "patches/src/main/resources/conduit/i18n"))) if (f.endsWith(".json"))
+    fs.copyFileSync(path.join(ROOT, "patches/src/main/resources/conduit/i18n", f), path.join(UI, "i18n", f));
   // installed= reads published themes from work/themes (python3 tests/themes_fetch.py).
   try { fs.rmSync(path.join(UI, "themes"), { force: true, recursive: true }); fs.symlinkSync(path.join(ROOT, "work/themes"), path.join(UI, "themes")); } catch (_) {}
-  fs.writeFileSync(path.join(UI, "bootstrap.gen.js"), fs.readFileSync(path.join(ROOT, "patches/src/main/resources/venus/bootstrap.js"), "utf8")
-    .replace("/*__FEATURES__*/", "window.__FEATURES"));
+  fs.writeFileSync(path.join(UI, "bootstrap.gen.js"), fs.readFileSync(path.join(ROOT, "patches/src/main/resources/conduit/bootstrap.js"), "utf8")
+    .replace("/*__FEATURES__*/{}", "window.__FEATURES"));
   // Two-layer icons (XIconPrimary + XIconSecondary) are drawn as one.
   const layered = fs.readdirSync(path.join(UI, "icons")).map(f => /images_(.+)primary\.png$/.exec(f)).filter(Boolean).map(m => m[1]);
-  fs.writeFileSync(path.join(UI, "main.jsx"), `window.__venusLayered = new Set(${JSON.stringify(layered)});\n` +
-    `import(${JSON.stringify(path.join(__dirname, "entry.jsx"))}).then(() => import("./bootstrap.gen.js")).then(() => window.__venusStart());\n`);
-  execFileSync(path.join(UI, "node_modules/.bin/esbuild"), ["main.jsx", "--bundle", "--outfile=out.js", "--loader:.js=jsx", "--define:global=window",
+  fs.writeFileSync(path.join(UI, "main.jsx"), `window.__conduitLayered = new Set(${JSON.stringify(layered)});\n` +
+    `import(${JSON.stringify(path.join(__dirname, "entry.jsx"))}).then(() => import("./bootstrap.gen.js")).then(() => window.__conduitStart());\n`);
+  execFileSync(process.execPath, [path.join(UI, "node_modules/esbuild/bin/esbuild"), "main.jsx", "--bundle", "--outfile=out.js", "--loader:.js=jsx", "--define:global=window",
     "--define:process.env.NODE_ENV=\"development\"", "--log-level=error", "--format=iife"], { cwd: UI, stdio: "inherit", env: Object.assign({}, process.env, { NODE_PATH: path.join(UI, "node_modules") }) });
   // Also under the names Discord's Fonts constants (1096) use, e.g. fontFamily "ggsans-Bold, NotoSans-Bold".
   const face = (w, f) => `@font-face{font-family:ggsans;font-weight:${w};src:url(fonts/ggsans-${f}.ttf)}` +
@@ -43,9 +43,9 @@ function build() {
   let args = process.argv.slice(2), jobs = [];
   if (args[0] === "--all") {
     const suffix = args[1] || "all", extra = args[2] ? "&" + args[2] : "";
-    for (const p of ["PLUGINS", "GENERAL", "LANGUAGE", "BACKUP"]) jobs.push([`${suffix}-${p}`, `page=VENUS_${p}${extra}`]);
-    jobs.push([`${suffix}-PLUGINS-fresh`, `page=VENUS_PLUGINS&fresh=1${extra}`]);
-    for (const pair of PAGES) { const [id, key] = pair.split(":"); jobs.push([`${suffix}-${id}-off`, `page=VENUS_${id}${extra}`], [`${suffix}-${id}-on`, `page=VENUS_${id}&on=${key}${extra}`]); }
+    for (const p of ["PLUGINS", "GENERAL", "LANGUAGE", "BACKUP"]) jobs.push([`${suffix}-${p}`, `page=conduit_${p}${extra}`]);
+    jobs.push([`${suffix}-PLUGINS-fresh`, `page=conduit_PLUGINS&fresh=1${extra}`]);
+    for (const pair of PAGES) { const [id, key] = pair.split(":"); jobs.push([`${suffix}-${id}-off`, `page=conduit_${id}${extra}`], [`${suffix}-${id}-on`, `page=conduit_${id}&on=${key}${extra}`]); }
   } else if (args[0] === "--scenes") {
     const suffix = args[1] || "scene", extra = args[2] ? "&" + args[2] : "";
     for (const name of SCENES) jobs.push([`${suffix}-${name}`, `scene=${name}${extra}`]);
@@ -76,7 +76,7 @@ function build() {
     // answers 429 or 5xx (icon pack repositories, ReviewDB) is only reported: it says nothing about the page.
     page.on("response", r => { if (r.status() < 400) return; const local = r.url().startsWith(`http://127.0.0.1:${server.address().port}/`);
       logs.push((local ? "MISSING " : "REMOTE ") + r.status() + " " + r.url().replace(/^http:\/\/127\.0\.0\.1:\d+/, "").slice(0, 110)); if (local) failed.add(name); });
-    await page.goto(`http://127.0.0.1:${server.address().port}/?${query}`);
+    await page.goto(`http://127.0.0.1:${server.address().port}/?${query}`, { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(+(process.env.WAIT || 700));
     const height = await page.evaluate(() => document.getElementById("root").scrollHeight);
     await page.setViewportSize({ width, height: Math.min(Math.max(height, 200), 8000) });

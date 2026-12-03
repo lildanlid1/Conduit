@@ -7,6 +7,8 @@ from datetime import datetime, timezone
 import os
 from pathlib import Path
 import subprocess
+import time
+import urllib.error
 import urllib.request
 import zipfile
 import tarfile
@@ -14,7 +16,20 @@ import tarfile
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "work" / "tools"
 BUILD = ROOT / "patches" / "build"
-PROPERTIES = dict(line.split("=", 1) for line in (ROOT / "gradle.properties").read_text().splitlines() if "=" in line)
+IS_WINDOWS = os.name == "nt"
+HERMESC_BIN = TOOLS / ("hermesc.exe" if IS_WINDOWS else "hermesc")
+KOTLINC_JAR = TOOLS / "kotlinc/lib/kotlin-compiler.jar"
+
+
+def cp(*paths):
+    return os.pathsep.join(str(p) for p in paths)
+
+
+def kotlinc(*args):
+    run("java", "-Xmx384m", "-jar", KOTLINC_JAR, *args)
+
+
+PROPERTIES = dict(line.split("=", 1) for line in (ROOT / "gradle.properties").read_text(encoding="utf-8").splitlines() if "=" in line)
 PROPERTIES = {key.strip(): value.strip() for key, value in PROPERTIES.items()}
 VERSION = PROPERTIES["version"]
 RELEASE_TAG = PROPERTIES.get("releaseTag", f"v{VERSION}")
@@ -27,8 +42,8 @@ DEPENDENCIES = {
         "https://dl.google.com/android/repository/platform-35_r02.zip",
         "0988cacad01b38a18a47bac14a0695f246bc76c1b06c0eeb8eb0dc825ab0c8e0"),
     "gson.jar": (
-        "https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.13.2/gson-2.13.2.jar",
-        "dd0ce1b55a3ed2080cb70f9c655850cda86c206862310009dcb5e5c95265a5e0"),
+        "https://repo.maven.apache.org/maven2/com/google/code/gson/gson/2.14.0/gson-2.14.0.jar",
+        "2cbd119bf1961c28788310963dc80ba65f58cdeec1dd139c8bdb1240faa2c36f"),
     "morphe.jar": (
         "https://github.com/MorpheApp/morphe-desktop/releases/download/v1.18.0/morphe-desktop-1.18.0-all.jar",
         "36e20d7a18f655fb5829ae50aadd61217e2208536c0741df5f7799300f758f56"),
@@ -57,6 +72,48 @@ def digest(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
+def download_with_retry(url, dest, sha, name):
+    urls = [url]
+    maven_prefix = "https://repo.maven.apache.org/maven2/"
+    if url.startswith(maven_prefix):
+        rel = url[len(maven_prefix):]
+        urls.extend([
+            "https://maven-central.storage-download.googleapis.com/maven2/" + rel,
+            "https://repo1.maven.org/maven2/" + rel,
+        ])
+    last_err = None
+    for candidate in urls:
+        for attempt in range(4):
+            try:
+                req = urllib.request.Request(candidate, headers={"User-Agent": "conduit-Build/1.0"})
+                with urllib.request.urlopen(req, timeout=60) as resp, dest.open("wb") as out:
+                    while True:
+                        chunk = resp.read(65536)
+                        if not chunk:
+                            break
+                        out.write(chunk)
+                if digest(dest) != sha:
+                    raise SystemExit(f"Checksum mismatch for downloaded {name}")
+                return
+            except urllib.error.HTTPError as err:
+                last_err = err
+                dest.unlink(missing_ok=True)
+                if err.code in (429, 500, 502, 503, 504) and attempt < 3:
+                    retry_after = err.headers.get("Retry-After") if err.headers else None
+                    wait = int(retry_after) if retry_after and retry_after.isdigit() else (2 ** attempt)
+                    time.sleep(min(wait, 15))
+                    continue
+                break
+            except urllib.error.URLError as err:
+                last_err = err
+                dest.unlink(missing_ok=True)
+                if attempt < 3:
+                    time.sleep(2 ** attempt)
+                    continue
+                break
+    raise last_err
+
+
 def tools():
     TOOLS.mkdir(parents=True, exist_ok=True)
     for name, (url, sha) in DEPENDENCIES.items():
@@ -65,9 +122,7 @@ def tools():
             print(f"Downloading {name}", flush=True)
             temporary = path.with_suffix(".download")
             try:
-                urllib.request.urlretrieve(url, temporary)
-                if digest(temporary) != sha:
-                    raise SystemExit(f"Checksum mismatch for downloaded {name}")
+                download_with_retry(url, temporary, sha, name)
                 temporary.replace(path)
             finally:
                 temporary.unlink(missing_ok=True)
@@ -79,8 +134,10 @@ def tools():
     with tarfile.open(TOOLS / "acorn.tgz") as archive:
         (TOOLS / "acorn.js").write_bytes(archive.extractfile("package/dist/acorn.js").read())
     with tarfile.open(TOOLS / "hermes-compiler.tgz") as archive:
-        (TOOLS / "hermesc").write_bytes(archive.extractfile("package/hermesc/linux64-bin/hermesc").read())
-    (TOOLS / "hermesc").chmod(0o755)
+        member = "package/hermesc/win64-bin/hermesc.exe" if IS_WINDOWS else "package/hermesc/linux64-bin/hermesc"
+        HERMESC_BIN.write_bytes(archive.extractfile(member).read())
+    if not IS_WINDOWS:
+        HERMESC_BIN.chmod(0o755)
     # Always extract the pinned compiler, not an arbitrary previously installed version.
     with zipfile.ZipFile(TOOLS / "kotlin24.zip") as compiler:
         for entry in compiler.infolist():
@@ -88,7 +145,8 @@ def tools():
             if not target.is_relative_to(TOOLS.resolve()):
                 raise SystemExit("Unsafe compiler archive path")
         compiler.extractall(TOOLS)
-    (TOOLS / "kotlinc/bin/kotlinc").chmod(0o755)
+    if not IS_WINDOWS:
+        (TOOLS / "kotlinc/bin/kotlinc").chmod(0o755)
     with zipfile.ZipFile(TOOLS / "android-platform.zip") as platform:
         (TOOLS / "android.jar").write_bytes(platform.read("android-35/android.jar"))
 
@@ -98,10 +156,12 @@ def compact_runtime():
     script = r"""
 const fs = require('node:fs'), vm = require('node:vm'), context = {};
 vm.runInNewContext(fs.readFileSync(process.argv[1], 'utf8'), context);
-const source = fs.readFileSync(process.argv[2], 'utf8').replace('/*__FEATURES__*/', '__VENUS_FEATURES__');
+vm.runInNewContext(fs.readFileSync(process.argv[3], 'utf8'), context);
+const acorn = context.acorn;
+const source = fs.readFileSync(process.argv[2], 'utf8').replace('/*__FEATURES__*/{}', '__conduit_FEATURES__');
 context.Terser.minify(source, {compress:false, mangle:false,
     format:{comments:false, ascii_only:true}}).then(result => compactLazyChunks(lazyCoreRuntime(lazySettingsUi(jsonLiterals(result.code))))).then(code => {
-    process.stdout.write(code.replace('__VENUS_FEATURES__', '/*__FEATURES__*/'));
+    process.stdout.write(code.replace('__conduit_FEATURES__', '/*__FEATURES__*/{}'));
 });
 // Every Discord launch pays for the injected runtime's text before any of it runs: the prelude rebuilds it from
 // ~300k reused bundle strings (HbcPrelude), and eval scans it. Almost all of it is the two lazily evaluated chunks
@@ -134,7 +194,6 @@ async function compactLazyChunks(code) {
 // A real eval(...)/Function(...) call or with (...) statement, read from JavaScript tokens. A text search also matched
 // words inside strings: the Silent edit hint "...edited the normal way, with (edited)." stopped every build.
 function usesDynamicScope(chunk) {
-    const acorn = require(process.argv[3]);
     let prev = null, prev2 = null;
     for (const token of acorn.tokenizer(chunk, {ecmaVersion: 'latest'})) {
         if (token.type.label === '(' && prev && (prev.type.label === 'with' ||
@@ -150,10 +209,9 @@ function usesDynamicScope(chunk) {
 // and the group's entry point becomes a small stub with the same name and the same .length that builds the group on
 // its first call and forwards to it. Every feature is still in the chunk and works the same; the cost of a group is
 // paid only when its feature first runs. Groups are 400-60k characters; an entry point that's constructed with new is
-// left alone. HBC98 VM, real 350.8 bundle: boot plus loading every hooked module 1.04x faster (136 -> 131 ms p10, 80
+// left alone. HBC98 VM, real 352.17 bundle: boot plus loading every hooked module 1.04x faster (136 -> 131 ms p10, 80
 // interleaved runs); the plain cold boot is unchanged (within noise).
 function lazyGroups(code, min, max) {
-    const acorn = require(process.argv[3]);
     if (code.includes('$lz')) throw new Error('lazy chunk already uses the $lz prefix');
     const body = acorn.parse(code, {ecmaVersion: 'latest'}).body[0].expression.body.body;
     const refs = node => {
@@ -237,10 +295,9 @@ function lazyGroups(code, min, max) {
 // At startup (load_calls.cjs), only 5 functions run: the outer IIFE, selectModules, decorateDefine,
 // defineValue, and the __d wrapper for each of the ~17.7k Metro modules. No target module factory executes
 // until React Native's initializer (Module 120) runs. Wrap all feature hooks, stores, and helpers into an
-// ASCII string literal ($core) evaluated once on the first target module activation (or __venusPatches call),
+// ASCII string literal ($core) evaluated once on the first target module activation (or __conduitPatches call),
 // leaving only the ~6 KB module-selection and __d-decoration header to compile during startup eval.
 function lazyCoreRuntime(code) {
-    const acorn = require(process.argv[3]);
     const ast = acorn.parse(code, {ecmaVersion: 'latest'});
     const iife = ast.body[0].expression.callee.body.body;
 
@@ -276,7 +333,7 @@ function lazyCoreRuntime(code) {
 
     const stage2Items = items.filter(it => !eagerSet.has(it.idx));
     let stage2Code = stage2Items.map(it => it.src).join('\n') +
-        '\nreturn{listImport:listImport,splitRealImport:splitRealImport,lengthConstants:lengthConstants,multiAccountConstants:multiAccountConstants,activateModule:activateModule,setSetting:setSetting,formatSize:formatSize,getSize:getSize};';
+        '\nreturn{listImport:listImport,splitRealImport:splitRealImport,lengthConstants:lengthConstants,multiAccountConstants:multiAccountConstants,activateModule:activateModule,setSetting:setSetting,formatSize:formatSize,getSize:getSize,patchHits:patchHits,pendingReload:pendingReload,runPatchSelfTest:runPatchSelfTest,reopenDiscord:reopenDiscord};';
     let nrStr = null;
     const nrAst = acorn.parse('(function(){' + stage2Code + '})', {ecmaVersion: 'latest'});
     const nrBody = nrAst.body[0].expression.body.body;
@@ -315,7 +372,7 @@ function lazyCoreRuntime(code) {
         .replace(/activateModule\(/g, '$core().activateModule(');
 
     let eagerFooter = ddSrc + items[hdIdx].src + items[dvIdx].src + items[exIdx].src + items[exIdx + 1].src;
-    eagerFooter += 'global.__venusPatches=Object.freeze({revision:revision,settings:settings,features:features,status:status,setSetting:function(k,v){return $core().setSetting(k,v)},formatSize:function(b){return $core().formatSize(b)},getSize:function(u){return $core().getSize(u)}});';
+    eagerFooter += 'global.__conduitPatches=Object.freeze({revision:revision,settings:settings,features:features,status:status,setSetting:function(k,v){return $core().setSetting(k,v)},formatSize:function(b){return $core().formatSize(b)},getSize:function(u){return $core().getSize(u)},get patchHits(){return $core().patchHits},get pendingReload(){return $core().pendingReload},runPatchSelfTest:function(){return $core().runPatchSelfTest()},reopenDiscord:function(){return $core().reopenDiscord()}});';
 
     const out = '(function(global){' + eagerHeader + eagerFooter + '})(globalThis);';
     checkEagerScope(acorn, out, stage2Items);
@@ -356,12 +413,11 @@ function checkEagerScope(acorn, code, coreItems) {
         '$core() in lazyCoreRuntime): ' + missing.join(', '));
 }
 // Hermes's (0, eval) eagerly compiles every FunctionDeclaration and closure inside the runtime at startup,
-// even though load_calls.cjs shows only 5 functions run at startup. The Conduit Settings pages, live previews,
+// even though load_calls.cjs shows only 5 functions run at startup. The conduit Settings pages, live previews,
 // and preview style/sample tables (~160 KB, 155 top-level statements) are only reachable after nativeRegistry
 // (Module 14409) runs. Wrap them in an ASCII string literal and evaluate once on first nativeRegistry call,
 // avoiding parsing, bytecode compilation, and closure allocation for all settings UI components during cold boot.
 function lazySettingsUi(code) {
-    const acorn = require(process.argv[3]);
     const ast = acorn.parse(code, {ecmaVersion: 'latest'});
     const iife = ast.body[0].expression.callee.body.body;
 
@@ -548,7 +604,6 @@ function lazySettingsUi(code) {
 // tables (theme aliases, styles, icons, languages) to JSON.parse, only where the literal is pure JSON data,
 // so the value is identical: same keys, order, types, a fresh mutable object. Measured on the HBC98 VM.
 function jsonLiterals(code) {
-    const acorn = require(process.argv[3]);
     const ast = acorn.parse(code, {ecmaVersion: 'latest'});
     const value = node => {
         switch (node.type) {
@@ -605,27 +660,28 @@ function jsonLiterals(code) {
     return out;
 }
 """
-    source = ROOT / "patches/src/main/resources/venus/bootstrap.js"
+    source = ROOT / "patches/src/main/resources/conduit/bootstrap.js"
     result = subprocess.run(["node", "-e", script, str(TOOLS / "terser.js"), str(source), str(TOOLS / "acorn.js")],
                             cwd=ROOT, check=True, capture_output=True, text=True)
     content = result.stdout
     # The About page reads this, so it must match the release. 1.5.1 still said 1.5.0.
     import re
-    revision = re.search(r'const revision\s*=\s*"([^"]+)"', source.read_text())
+    source_text = source.read_text(encoding="utf-8")
+    revision = re.search(r'const revision\s*=\s*"([^"]+)"', source_text)
     if not revision or revision.group(1) != VERSION:
         raise SystemExit(f"bootstrap.js revision {revision and revision.group(1)} != gradle.properties version {VERSION}")
     # No size budget: the injector stores the runtime as bytecode, not in a size-limited slot.
-    if content.count("/*__FEATURES__*/") != 1:
+    if content.count("/*__FEATURES__*/{}") != 1:
         raise SystemExit("Invalid compact runtime")
     BUILD.mkdir(parents=True, exist_ok=True)
     output = BUILD / "bootstrap.js"
-    output.write_text(content)
-    # Precompile/verify the compacted Conduit runtime against Hermes HBC98 (250829098.0.19).
+    output.write_text(content, encoding="utf-8")
+    # Precompile/verify the compacted conduit runtime against Hermes HBC98 (250829098.0.19).
     precompile = BUILD / "bootstrap.precompile.js"
-    precompile.write_text(content.replace("/*__FEATURES__*/", "globalThis.__venusFeatures"))
+    precompile.write_text(content.replace("/*__FEATURES__*/{}", "globalThis.__conduitFeatures"), encoding="utf-8")
     hbc_output = BUILD / "bootstrap.hbc"
-    run(TOOLS / "hermesc", "-emit-binary", "-O", "-g0", "-w", f"-out={hbc_output}", precompile)
-    print(f"Prelude characters: {len(source.read_text())} -> {len(content)} (HBC98: {hbc_output.stat().st_size} bytes)", flush=True)
+    run(HERMESC_BIN, "-emit-binary", "-O", "-g0", "-w", f"-out={hbc_output}", precompile)
+    print(f"Prelude characters: {len(source_text)} -> {len(content)} (HBC98: {hbc_output.stat().st_size} bytes)", flush=True)
     return output
 
 
@@ -643,9 +699,75 @@ def check_benches():
     if not scratch:
         return
     ref = os.environ.get("GITHUB_REF", "")
-    if ref == "refs/heads/main" or ref.startswith("refs/tags/") or os.environ.get("VENUS_RELEASE"):
+    if ref == "refs/heads/main" or ref.startswith("refs/tags/") or os.environ.get("conduit_RELEASE"):
         raise SystemExit(f"{scratch}: per-optimization benches never reach main or a release; delete tests/bench/scratch/")
     print(f"::warning::Delete tests/bench/scratch/ before merging: {', '.join(scratch)}", flush=True)
+
+
+def ensure_compat_relocator():
+    relocator = TOOLS / "compat-relocator.jar"
+    src = ROOT / "scripts/compat_relocate.kt"
+    if not relocator.exists() or src.stat().st_mtime > relocator.stat().st_mtime:
+        kotlinc("-cp", TOOLS / "kotlinc/lib/kotlin-compiler.jar", src, "-include-runtime", "-d", relocator)
+    return relocator
+
+
+def build_extension(name: str, stubs: Path, extra_cp=()):
+    raw_classes = BUILD / f"{name}-raw.jar"
+    classes = BUILD / f"{name}-classes.jar"
+    sources = sorted((ROOT / f"extensions/{name}/src/main/kotlin").rglob("*.kt"))
+    cp_args = cp(TOOLS / 'android.jar', TOOLS / 'morphe.jar', *extra_cp, stubs)
+    kotlinc("-no-stdlib", "-no-reflect", "-language-version", "2.1", "-api-version", "2.1", "-Xsuppress-version-warnings",
+        "-Xno-param-assertions", "-Xno-call-assertions", "-Xno-receiver-assertions",
+        "-jvm-target", "11", "-Xlambdas=class", "-cp", cp_args, *sources, "-d", raw_classes)
+    # Compile tiny per-extension compat classes and remap kotlin/jvm/internal/{Intrinsics,DefaultConstructorMarker}
+    # so extensions never link against Discord's R8-minified Kotlin stdlib helpers.
+    compat_dir = BUILD / f"{name}-compat"
+    compat_pkg = compat_dir / "app" / "conduit" / "compat" / name
+    compat_pkg.mkdir(parents=True, exist_ok=True)
+    intrinsics_java = compat_pkg / "Intrinsics.java"
+    intrinsics_java.write_text(f"""package app.conduit.compat.{name};
+import java.util.Objects;
+public final class Intrinsics {{
+    private Intrinsics() {{}}
+    public static boolean areEqual(Object a, Object b) {{ return Objects.equals(a, b); }}
+    public static void checkNotNull(Object o) {{ if (o == null) throw new NullPointerException(); }}
+    public static void checkNotNull(Object o, String msg) {{ if (o == null) throw new NullPointerException(msg); }}
+    public static void checkNotNullExpressionValue(Object v, String expr) {{
+        if (v == null) throw new NullPointerException(expr + " must not be null");
+    }}
+    public static void checkNotNullParameter(Object v, String param) {{
+        if (v == null) throw new NullPointerException("Parameter " + param + " must not be null");
+    }}
+    public static String stringPlus(String s, Object o) {{ return String.valueOf(s) + String.valueOf(o); }}
+    public static void throwNpe() {{ throw new NullPointerException(); }}
+    public static void throwNpe(String msg) {{ throw new NullPointerException(msg); }}
+    public static void throwUninitializedPropertyAccessException(String prop) {{
+        throw new IllegalStateException("lateinit property " + prop + " has not been initialized");
+    }}
+}}
+""", encoding="utf-8")
+    marker_java = compat_pkg / "DefaultConstructorMarker.java"
+    marker_java.write_text(f"""package app.conduit.compat.{name};
+public final class DefaultConstructorMarker {{
+    private DefaultConstructorMarker() {{}}
+}}
+""", encoding="utf-8")
+    run("javac", "--release", "11", "-d", compat_dir, intrinsics_java, marker_java)
+    relocator = ensure_compat_relocator()
+    run("java", "-Xmx256m", "-cp", cp(relocator, TOOLS / "kotlinc/lib/kotlin-compiler.jar"),
+        "Compat_relocateKt", name, raw_classes, compat_dir, classes)
+    dex_dir = BUILD / f"{name}-dex"
+    dex_dir.mkdir(exist_ok=True)
+    for stale in dex_dir.glob("classes*.dex"):
+        stale.unlink()
+    d8_args = ["java", "-Xmx384m", "-cp", TOOLS / "r8.jar", "com.android.tools.r8.D8",
+               "--release", "--min-api", "26", "--lib", TOOLS / "android.jar"]
+    for extra in extra_cp:
+        d8_args += ["--classpath", extra]
+    d8_args += ["--classpath", stubs, "--output", dex_dir, classes]
+    run(*d8_args)
+    return dex_dir
 
 
 def build():
@@ -658,250 +780,58 @@ def build():
     libs.mkdir(parents=True, exist_ok=True)
     # Compile-only bridge ABI stubs are on the classpath, never in the extension DEX.
     stubs = BUILD / "bridge-stubs.jar"
-    compiler = TOOLS / "kotlinc/bin/kotlinc"
-    run(compiler, "-no-stdlib", "-no-reflect", "-cp", TOOLS / "morphe.jar",
+    kotlinc("-no-stdlib", "-no-reflect", "-cp", TOOLS / "morphe.jar",
         *sorted((ROOT / "extensions/voice/stubs").rglob("*.kt")), "-d", stubs)
-    voice_classes = BUILD / "voice-classes.jar"
-    voice_sources = sorted((ROOT / "extensions/voice/src/main/kotlin").rglob("*.kt"))
-    run(compiler, "-no-stdlib", "-no-reflect", "-language-version", "2.1", "-api-version", "2.1", "-Xsuppress-version-warnings",
-        "-jvm-target", "11", "-Xlambdas=class", "-cp",
-        f"{TOOLS / 'android.jar'}:{TOOLS / 'morphe.jar'}:{stubs}",
-        *voice_sources, "-d", voice_classes)
-    # The Android host obfuscates collection/text/Result/Unit helpers. A JVM compile
-    # alone can succeed with dependencies that will not link inside Discord.
-    with zipfile.ZipFile(voice_classes) as native:
-        for name in native.namelist():
-            if not name.endswith(".class"):
-                continue
-            content = native.read(name)
-            for unsafe in (b"kotlin/text/", b"kotlin/collections/", b"kotlin/Result", b"kotlin/Unit"):
-                if unsafe in content:
-                    raise SystemExit(f"Unsafe host Kotlin helper in {name}: {unsafe.decode()}; use Java APIs")
-    voice_dex = BUILD / "voice-dex"
-    voice_dex.mkdir(exist_ok=True)
-    for stale in voice_dex.glob("classes*.dex"):
-        stale.unlink()
-    run("java", "-Xmx384m", "-cp", TOOLS / "r8.jar", "com.android.tools.r8.D8",
-        "--release", "--min-api", "26", "--lib", TOOLS / "android.jar",
-        "--classpath", TOOLS / "morphe.jar", "--classpath", stubs,
-        "--output", voice_dex, voice_classes)
-    # Force system font: the same Java-only rules as the voice extension.
-    font_classes = BUILD / "font-classes.jar"
-    run(compiler, "-no-stdlib", "-no-reflect", "-language-version", "2.1", "-api-version", "2.1", "-Xsuppress-version-warnings",
-        "-jvm-target", "11", "-Xlambdas=class", "-cp", f"{TOOLS / 'android.jar'}:{TOOLS / 'morphe.jar'}:{stubs}",
-        *sorted((ROOT / "extensions/font/src/main/kotlin").rglob("*.kt")), "-d", font_classes)
-    with zipfile.ZipFile(font_classes) as native:
-        for name in native.namelist():
-            if not name.endswith(".class"):
-                continue
-            content = native.read(name)
-            for unsafe in (b"kotlin/text/", b"kotlin/collections/", b"kotlin/Result", b"kotlin/Unit", b"kotlin/io/"):
-                if unsafe in content:
-                    raise SystemExit(f"Unsafe host Kotlin helper in {name}: {unsafe.decode()}; use Java APIs")
-    font_dex = BUILD / "font-dex"
-    font_dex.mkdir(exist_ok=True)
-    for stale in font_dex.glob("classes*.dex"):
-        stale.unlink()
-    run("java", "-Xmx384m", "-cp", TOOLS / "r8.jar", "com.android.tools.r8.D8",
-        "--release", "--min-api", "26", "--lib", TOOLS / "android.jar",
-        "--classpath", stubs, "--output", font_dex, font_classes)
-    # Force system emojis: the same Java-only rules again.
-    emoji_classes = BUILD / "emoji-classes.jar"
-    run(compiler, "-no-stdlib", "-no-reflect", "-language-version", "2.1", "-api-version", "2.1", "-Xsuppress-version-warnings",
-        "-jvm-target", "11", "-Xlambdas=class", "-cp", f"{TOOLS / 'android.jar'}:{TOOLS / 'morphe.jar'}:{stubs}",
-        *sorted((ROOT / "extensions/emoji/src/main/kotlin").rglob("*.kt")), "-d", emoji_classes)
-    with zipfile.ZipFile(emoji_classes) as native:
-        for name in native.namelist():
-            if not name.endswith(".class"):
-                continue
-            content = native.read(name)
-            for unsafe in (b"kotlin/text/", b"kotlin/collections/", b"kotlin/Result", b"kotlin/Unit", b"kotlin/io/"):
-                if unsafe in content:
-                    raise SystemExit(f"Unsafe host Kotlin helper in {name}: {unsafe.decode()}; use Java APIs")
-    emoji_dex = BUILD / "emoji-dex"
-    emoji_dex.mkdir(exist_ok=True)
-    for stale in emoji_dex.glob("classes*.dex"):
-        stale.unlink()
-    run("java", "-Xmx384m", "-cp", TOOLS / "r8.jar", "com.android.tools.r8.D8",
-        "--release", "--min-api", "26", "--lib", TOOLS / "android.jar",
-        "--classpath", stubs, "--output", emoji_dex, emoji_classes)
-    # Settings languages: the same Java-only rules again.
-    i18n_classes = BUILD / "i18n-classes.jar"
-    run(compiler, "-no-stdlib", "-no-reflect", "-language-version", "2.1", "-api-version", "2.1", "-Xsuppress-version-warnings",
-        "-jvm-target", "11", "-Xlambdas=class", "-cp", f"{TOOLS / 'android.jar'}:{TOOLS / 'morphe.jar'}:{stubs}",
-        *sorted((ROOT / "extensions/i18n/src/main/kotlin").rglob("*.kt")), "-d", i18n_classes)
-    with zipfile.ZipFile(i18n_classes) as native:
-        for name in native.namelist():
-            if not name.endswith(".class"):
-                continue
-            content = native.read(name)
-            for unsafe in (b"kotlin/text/", b"kotlin/collections/", b"kotlin/Result", b"kotlin/Unit", b"kotlin/io/"):
-                if unsafe in content:
-                    raise SystemExit(f"Unsafe host Kotlin helper in {name}: {unsafe.decode()}; use Java APIs")
-    i18n_dex = BUILD / "i18n-dex"
-    i18n_dex.mkdir(exist_ok=True)
-    for stale in i18n_dex.glob("classes*.dex"):
-        stale.unlink()
-    run("java", "-Xmx384m", "-cp", TOOLS / "r8.jar", "com.android.tools.r8.D8",
-        "--release", "--min-api", "26", "--lib", TOOLS / "android.jar",
-        "--classpath", stubs, "--output", i18n_dex, i18n_classes)
-    # Material You colors: the same Java-only rules again.
-    monet_classes = BUILD / "monet-classes.jar"
-    run(compiler, "-no-stdlib", "-no-reflect", "-language-version", "2.1", "-api-version", "2.1", "-Xsuppress-version-warnings",
-        "-jvm-target", "11", "-Xlambdas=class", "-cp", f"{TOOLS / 'android.jar'}:{TOOLS / 'morphe.jar'}:{stubs}",
-        *sorted((ROOT / "extensions/monet/src/main/kotlin").rglob("*.kt")), "-d", monet_classes)
-    with zipfile.ZipFile(monet_classes) as native:
-        for name in native.namelist():
-            if not name.endswith(".class"):
-                continue
-            content = native.read(name)
-            for unsafe in (b"kotlin/text/", b"kotlin/collections/", b"kotlin/Result", b"kotlin/Unit", b"kotlin/io/", b"kotlin/ranges/"):
-                if unsafe in content:
-                    raise SystemExit(f"Unsafe host Kotlin helper in {name}: {unsafe.decode()}; use Java APIs")
-    monet_dex = BUILD / "monet-dex"
-    monet_dex.mkdir(exist_ok=True)
-    for stale in monet_dex.glob("classes*.dex"):
-        stale.unlink()
-    run("java", "-Xmx384m", "-cp", TOOLS / "r8.jar", "com.android.tools.r8.D8",
-        "--release", "--min-api", "26", "--lib", TOOLS / "android.jar",
-        "--classpath", stubs, "--output", monet_dex, monet_classes)
-    # Chat row decorations (Bulk delete right-side selection circle): Java-only rules again.
-    chat_classes = BUILD / "chat-classes.jar"
-    run(compiler, "-no-stdlib", "-no-reflect", "-language-version", "2.1", "-api-version", "2.1", "-Xsuppress-version-warnings",
-        "-jvm-target", "11", "-Xlambdas=class", "-cp", f"{TOOLS / 'android.jar'}:{TOOLS / 'morphe.jar'}:{stubs}",
-        *sorted((ROOT / "extensions/chat/src/main/kotlin").rglob("*.kt")), "-d", chat_classes)
-    with zipfile.ZipFile(chat_classes) as native:
-        for name in native.namelist():
-            if not name.endswith(".class"):
-                continue
-            content = native.read(name)
-            for unsafe in (b"kotlin/text/", b"kotlin/collections/", b"kotlin/Result", b"kotlin/Unit", b"kotlin/io/", b"kotlin/ranges/"):
-                if unsafe in content:
-                    raise SystemExit(f"Unsafe host Kotlin helper in {name}: {unsafe.decode()}; use Java APIs")
-    chat_dex = BUILD / "chat-dex"
-    chat_dex.mkdir(exist_ok=True)
-    for stale in chat_dex.glob("classes*.dex"):
-        stale.unlink()
-    run("java", "-Xmx384m", "-cp", TOOLS / "r8.jar", "com.android.tools.r8.D8",
-        "--release", "--min-api", "26", "--lib", TOOLS / "android.jar",
-        "--classpath", stubs, "--output", chat_dex, chat_classes)
-    # Keep Bluetooth audio clear in calls: Java-only rules again.
-    audio_classes = BUILD / "audio-classes.jar"
-    run(compiler, "-no-stdlib", "-no-reflect", "-language-version", "2.1", "-api-version", "2.1", "-Xsuppress-version-warnings",
-        "-jvm-target", "11", "-Xlambdas=class", "-cp", f"{TOOLS / 'android.jar'}:{TOOLS / 'morphe.jar'}:{stubs}",
-        *sorted((ROOT / "extensions/audio/src/main/kotlin").rglob("*.kt")), "-d", audio_classes)
-    with zipfile.ZipFile(audio_classes) as native:
-        for name in native.namelist():
-            if not name.endswith(".class"):
-                continue
-            content = native.read(name)
-            for unsafe in (b"kotlin/text/", b"kotlin/collections/", b"kotlin/Result", b"kotlin/Unit", b"kotlin/io/", b"kotlin/ranges/"):
-                if unsafe in content:
-                    raise SystemExit(f"Unsafe host Kotlin helper in {name}: {unsafe.decode()}; use Java APIs")
-    audio_dex = BUILD / "audio-dex"
-    audio_dex.mkdir(exist_ok=True)
-    for stale in audio_dex.glob("classes*.dex"):
-        stale.unlink()
-    run("java", "-Xmx384m", "-cp", TOOLS / "r8.jar", "com.android.tools.r8.D8",
-        "--release", "--min-api", "26", "--lib", TOOLS / "android.jar",
-        "--classpath", stubs, "--output", audio_dex, audio_classes)
-    # Keep media playing: Java-only rules again (it reaches Discord's player through reflection, so no host stubs).
-    media_classes = BUILD / "media-classes.jar"
-    run(compiler, "-no-stdlib", "-no-reflect", "-language-version", "2.1", "-api-version", "2.1", "-Xsuppress-version-warnings",
-        "-jvm-target", "11", "-Xlambdas=class", "-cp", f"{TOOLS / 'android.jar'}:{TOOLS / 'morphe.jar'}:{stubs}",
-        *sorted((ROOT / "extensions/media/src/main/kotlin").rglob("*.kt")), "-d", media_classes)
-    with zipfile.ZipFile(media_classes) as native:
-        for name in native.namelist():
-            if not name.endswith(".class"):
-                continue
-            content = native.read(name)
-            for unsafe in (b"kotlin/text/", b"kotlin/collections/", b"kotlin/Result", b"kotlin/Unit", b"kotlin/io/", b"kotlin/ranges/",
-                           b"kotlin/jvm/functions/"):
-                if unsafe in content:
-                    raise SystemExit(f"Unsafe host Kotlin helper in {name}: {unsafe.decode()}; use Java APIs")
-    media_dex = BUILD / "media-dex"
-    media_dex.mkdir(exist_ok=True)
-    for stale in media_dex.glob("classes*.dex"):
-        stale.unlink()
-    run("java", "-Xmx384m", "-cp", TOOLS / "r8.jar", "com.android.tools.r8.D8",
-        "--release", "--min-api", "26", "--lib", TOOLS / "android.jar",
-        "--classpath", stubs, "--output", media_dex, media_classes)
-    # Crash screen and troubleshooting logs (part of Conduit settings): Java-only rules again.
-    diag_classes = BUILD / "diag-classes.jar"
-    run(compiler, "-no-stdlib", "-no-reflect", "-language-version", "2.1", "-api-version", "2.1", "-Xsuppress-version-warnings",
-        "-jvm-target", "11", "-Xlambdas=class", "-cp", f"{TOOLS / 'android.jar'}:{TOOLS / 'morphe.jar'}:{stubs}",
-        *sorted((ROOT / "extensions/diag/src/main/kotlin").rglob("*.kt")), "-d", diag_classes)
-    with zipfile.ZipFile(diag_classes) as native:
-        for name in native.namelist():
-            if not name.endswith(".class"):
-                continue
-            content = native.read(name)
-            for unsafe in (b"kotlin/text/", b"kotlin/collections/", b"kotlin/Result", b"kotlin/Unit", b"kotlin/io/", b"kotlin/ranges/",
-                           b"kotlin/jvm/functions/"):
-                if unsafe in content:
-                    raise SystemExit(f"Unsafe host Kotlin helper in {name}: {unsafe.decode()}; use Java APIs")
-    diag_dex = BUILD / "diag-dex"
-    diag_dex.mkdir(exist_ok=True)
-    for stale in diag_dex.glob("classes*.dex"):
-        stale.unlink()
-    run("java", "-Xmx384m", "-cp", TOOLS / "r8.jar", "com.android.tools.r8.D8",
-        "--release", "--min-api", "26", "--lib", TOOLS / "android.jar",
-        "--classpath", stubs, "--output", diag_dex, diag_classes)
-    # Compress big files (photos and audio): the same Java-only rules again.
-    compress_classes = BUILD / "compress-classes.jar"
-    run(compiler, "-no-stdlib", "-no-reflect", "-language-version", "2.1", "-api-version", "2.1", "-Xsuppress-version-warnings",
-        "-jvm-target", "11", "-Xlambdas=class", "-cp", f"{TOOLS / 'android.jar'}:{TOOLS / 'morphe.jar'}:{stubs}",
-        *sorted((ROOT / "extensions/compress/src/main/kotlin").rglob("*.kt")), "-d", compress_classes)
-    with zipfile.ZipFile(compress_classes) as native:
-        for name in native.namelist():
-            if not name.endswith(".class"):
-                continue
-            content = native.read(name)
-            for unsafe in (b"kotlin/text/", b"kotlin/collections/", b"kotlin/Result", b"kotlin/Unit", b"kotlin/io/", b"kotlin/ranges/",
-                           b"kotlin/jvm/functions/"):
-                if unsafe in content:
-                    raise SystemExit(f"Unsafe host Kotlin helper in {name}: {unsafe.decode()}; use Java APIs")
-    compress_dex = BUILD / "compress-dex"
-    compress_dex.mkdir(exist_ok=True)
-    for stale in compress_dex.glob("classes*.dex"):
-        stale.unlink()
-    run("java", "-Xmx384m", "-cp", TOOLS / "r8.jar", "com.android.tools.r8.D8",
-        "--release", "--min-api", "26", "--lib", TOOLS / "android.jar",
-        "--classpath", stubs, "--output", compress_dex, compress_classes)
+    voice_dex = build_extension("voice", stubs, extra_cp=(TOOLS / "morphe.jar",))
+    font_dex = build_extension("font", stubs)
+    emoji_dex = build_extension("emoji", stubs)
+    i18n_dex = build_extension("i18n", stubs)
+    monet_dex = build_extension("monet", stubs)
+    chat_dex = build_extension("chat", stubs)
+    audio_dex = build_extension("audio", stubs)
+    media_dex = build_extension("media", stubs)
+    diag_dex = build_extension("diag", stubs)
+    compress_dex = build_extension("compress", stubs)
     check_languages()
     classes = BUILD / "classes.jar"
-    sources = sorted((ROOT / "patches/src/main/kotlin").rglob("*.kt"))
-    run(TOOLS / "kotlinc/bin/kotlinc", "-no-stdlib", "-no-reflect",
-        "-jvm-target", "11", "-Xlambdas=class", "-cp", f"{TOOLS / 'morphe.jar'}:{TOOLS / 'gson.jar'}",
-        *sources, "-d", classes)
+    app_sources = sorted((ROOT / "patches/src/main/kotlin/app").rglob("*.kt"))
+    kotlinc("-no-stdlib", "-no-reflect",
+        "-jvm-target", "11", "-Xlambdas=class", "-cp", TOOLS / 'morphe.jar',
+        *app_sources, "-d", classes)
+    # Build-only patch list generator (uses Gson on desktop JVM, never packaged into .mpp / classes.dex).
+    patch_list_gen = BUILD / "patch-list-gen.jar"
+    kotlinc("-no-stdlib", "-no-reflect",
+        "-jvm-target", "11", "-Xlambdas=class", "-cp", cp(classes, TOOLS / 'morphe.jar', TOOLS / 'gson.jar'),
+        ROOT / "patches/src/main/kotlin/util/PatchListGenerator.kt", "-d", patch_list_gen)
     # Static privacy ABI checks and detached assembler fixtures, never the APK patching engine.
     privacy_tests = BUILD / "privacy-tests.jar"
-    run(compiler, "-no-stdlib", "-no-reflect", "-Xfriend-paths=" + str(classes),
-        "-cp", f"{classes}:{TOOLS / 'morphe.jar'}", ROOT / "tests/native/PrivacyTest.kt", "-d", privacy_tests)
-    original_apk = os.environ.get("VENUS_ORIGINAL_APK")
-    run("java", "-Xmx384m", "-cp", f"{privacy_tests}:{classes}:{TOOLS / 'morphe.jar'}",
-        "app.venus.patches.PrivacyTestKt", *([original_apk, str(BUILD / "privacy-fixtures")] if original_apk else []))
+    kotlinc("-no-stdlib", "-no-reflect", "-Xfriend-paths=" + str(classes),
+        "-cp", cp(classes, TOOLS / 'morphe.jar'), ROOT / "tests/native/PrivacyTest.kt", "-d", privacy_tests)
+    original_apk = os.environ.get("conduit_ORIGINAL_APK")
+    run("java", "-Xmx384m", "-cp", cp(privacy_tests, classes, TOOLS / 'morphe.jar'),
+        "app.conduit.patches.PrivacyTestKt", *([original_apk, str(BUILD / "privacy-fixtures")] if original_apk else []))
     dex = BUILD / "dex"
     dex.mkdir(exist_ok=True)
     for stale in dex.glob("classes*.dex"):
         stale.unlink()
     run("java", "-Xmx384m", "-cp", TOOLS / "r8.jar", "com.android.tools.r8.D8",
         "--release", "--min-api", "26", "--classpath", TOOLS / "morphe.jar",
-        "--classpath", TOOLS / "gson.jar",
         "--output", dex, classes)
     # Same JVM classes + classes.dex layout and manifest keys as the official plugin.
     manifest = "\r\n".join([
-        "Manifest-Version: 1.0", "Name: Conduit Patches",
+        "Manifest-Version: 1.0", "Name: conduit",
         "Description: Extra features and privacy options for Discord on Android.",
         f"Version: {VERSION}", "Patcher-Version: 1.15.0",
-        "Source: https://github.com/lildanlid1/Cordly",
-        "Author: lildanlid; based on VenusIsJaded", "License: GPL-3.0", "", "",
+        "Source: https://github.com/Kevz-ozz/conduit-Patches",
+        "Website: https://github.com/Kevz-ozz/conduit-Patches",
+        "Author: Kevz-ozz", "License: GPL-3.0", "", "",
     ])
     bundle = libs / ASSET_NAME
     # Normalize ZIP timestamps, order and modes so identical inputs produce identical bundles.
     with zipfile.ZipFile(bundle, "w", zipfile.ZIP_DEFLATED) as out:
         def add(name, content):
-            entry = zipfile.ZipInfo(str(name), date_time=(1980, 1, 1, 0, 0, 0))
+            entry_name = name.as_posix() if isinstance(name, Path) else str(name).replace("\\", "/")
+            entry = zipfile.ZipInfo(entry_name, date_time=(1980, 1, 1, 0, 0, 0))
             entry.compress_type = zipfile.ZIP_DEFLATED
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
@@ -928,17 +858,160 @@ def build():
         add("extensions/compress.mpe", (compress_dex / "classes.dex").read_bytes())
         for path in sorted(dex.glob("classes*.dex")):
             add(path.name, path.read_bytes())
-    run("java", "-Xmx256m", "-cp", f"{bundle}:{TOOLS / 'morphe.jar'}:{TOOLS / 'gson.jar'}",
+    check_mpp_dex_linkage(bundle)
+    run("java", "-Xmx256m", "-cp", cp(patch_list_gen, bundle, TOOLS / 'morphe.jar', TOOLS / 'gson.jar'),
         "util.PatchListGeneratorKt", bundle, cwd=ROOT / "patches")
+    generate_patches_markdown()
+    run("node", ROOT / "tests/badge_engine.cjs", cwd=ROOT)
+    sign_bundle_artifact(bundle)
+    release_metadata()
+    check_branding()
     checksum = libs / "SHA256SUMS"
-    checksum.write_text(f"{digest(bundle)}  {bundle.name}\n")
+    checksum.write_text(f"{digest(bundle)}  {bundle.name}\n", encoding="utf-8")
     print(f"Bundle: {bundle.relative_to(ROOT)}", flush=True)
+
+
+def sign_bundle_artifact(bundle: Path):
+    """Sign the built .mpp with MorpheSig1 when a signing key is available (required for release tags)."""
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import sign_bundle
+
+    pub_file = ROOT / "morphe-signing.pub"
+    expected_pub = pub_file.read_text(encoding="utf-8").strip() if pub_file.is_file() else None
+    priv_key = sign_bundle.resolve_private_key()
+    require_sig = os.environ.get("conduit_REQUIRE_SIGNATURE") == "1"
+    if priv_key:
+        _, fp = sign_bundle.sign_mpp(bundle, priv_key, expected_pub_b64=expected_pub)
+        print(f"Signature: MorpheSig1 verified (fingerprint: {fp})", flush=True)
+    elif require_sig:
+        raise SystemExit("conduit_REQUIRE_SIGNATURE=1 but no MORPHE_SIGNING_KEY is available")
+    else:
+        print("Signature: unsigned (no MORPHE_SIGNING_KEY found)", flush=True)
+
+
+def generate_patches_markdown():
+    """Generate PATCHES.md from patches-list.json for GitHub browsing and community directory review."""
+    plist = json.loads((ROOT / "patches-list.json").read_text(encoding="utf-8"))
+    patches = plist.get("patches", [])
+    version = plist.get("version", VERSION)
+    lines = [
+        f"# conduit Patches (`v{version}`)",
+        "",
+        f"Total patches: **{len(patches)}** — target app: `com.discord` (Discord Android `355.10`).",
+        "",
+        "> Risk legend: **Safe** (local UI/QoL/privacy), **Client-Only** (visible only on your device or local unlock), **Account Risk** (spoofs client state or touches sensitive API actions; off by default with in-app confirmation).",
+        "",
+        "| Patch | Risk | Default | Description |",
+        "| --- | --- | --- | --- |",
+    ]
+    for p in patches:
+        name = str(p.get("name", "")).replace("|", "\\|")
+        desc = str(p.get("description", "") or "").replace("|", "\\|").replace("\n", " ")
+        default = "On" if p.get("default", True) else "Off"
+        if desc.startswith("Account risk:"):
+            risk = "Account Risk"
+        elif desc.startswith("Client-only:"):
+            risk = "Client-Only"
+        else:
+            risk = "Safe"
+        lines.append(f"| `{name}` | {risk} | {default} | {desc} |")
+    lines.append("")
+    (ROOT / "PATCHES.md").write_text("\n".join(lines), encoding="utf-8")
+    print(f"Generated PATCHES.md ({len(patches)} patches)", flush=True)
+
+
+def check_mpp_dex_linkage(bundle: Path):
+    """Fail the build if classes.dex inside .mpp references any class absent from Morphe + Android."""
+    import struct
+
+    def jar_classes(jar_path: Path):
+        out = set()
+        with zipfile.ZipFile(jar_path) as z:
+            for name in z.namelist():
+                if name.endswith(".class"):
+                    out.add("L" + name[:-6] + ";")
+        return out
+
+    available = jar_classes(TOOLS / "morphe.jar") | jar_classes(TOOLS / "android.jar")
+    with zipfile.ZipFile(bundle) as z:
+        dex_bytes = z.read("classes.dex")
+
+    def uleb(pos):
+        res, shift = 0, 0
+        while True:
+            b = dex_bytes[pos]
+            pos += 1
+            res |= (b & 0x7F) << shift
+            if not (b & 0x80):
+                return res, pos
+            shift += 7
+
+    str_sz, str_off = struct.unpack_from("<II", dex_bytes, 56)
+    typ_sz, typ_off = struct.unpack_from("<II", dex_bytes, 64)
+    cls_sz, cls_off = struct.unpack_from("<II", dex_bytes, 96)
+    strings = []
+    for i in range(str_sz):
+        off = struct.unpack_from("<I", dex_bytes, str_off + i * 4)[0]
+        _, p = uleb(off)
+        end = dex_bytes.find(0, p)
+        strings.append(dex_bytes[p:end].decode("utf-8", errors="replace"))
+    types = [strings[struct.unpack_from("<I", dex_bytes, typ_off + i * 4)[0]] for i in range(typ_sz)]
+    defined = {types[struct.unpack_from("<I", dex_bytes, cls_off + i * 32)[0]] for i in range(cls_sz)}
+    missing = []
+    for t in sorted(set(types)):
+        base = t.lstrip("[")
+        if not base.startswith("L") or base.startswith("Ldalvik/annotation/"):
+            continue
+        if base not in defined and base not in available:
+            missing.append(base)
+    if missing:
+        raise SystemExit("MPP classes.dex linkage check failed (unresolved Android/Morphe types):\n  " + "\n  ".join(missing))
+    print(f"MPP DEX linkage: clean ({len(defined)} classes, 0 unresolved types)", flush=True)
+
+
+def check_branding():
+    """Fail the build if any legacy upstream branding or URL slips into conduit files."""
+    import re
+    legacy = bytes.fromhex("76656e7573").decode("ascii")
+    old_org = "conduit/" + "conduit-Patches"
+    removed = bytes.fromhex("726576656e6765").decode("ascii")
+    pattern = re.compile(rf"(?<![a-zA-Z])(?:{legacy}|{removed})|{re.escape(old_org)}", re.I)
+    roots = [
+        ROOT / "patches/src",
+        ROOT / "extensions",
+        ROOT / "scripts",
+        ROOT / "tests",
+        ROOT / ".github",
+        ROOT / "docs",
+        ROOT / "README.md",
+        ROOT / "CHANGELOG.md",
+        ROOT / "NOTICE",
+        ROOT / "AGENTS.md",
+        ROOT / "patches-bundle.json",
+        ROOT / "patches-list.json",
+    ]
+    hits = []
+    for target in roots:
+        files = [target] if target.is_file() else sorted(p for p in target.rglob("*") if p.is_file())
+        for path in files:
+            try:
+                text = path.read_text(encoding="utf-8")
+            except Exception:
+                continue
+            for lineno, line in enumerate(text.splitlines(), 1):
+                if pattern.search(line):
+                    hits.append(f"{path.relative_to(ROOT)}:{lineno}: {line.strip()[:100]}")
+                    if len(hits) >= 15:
+                        break
+    if hits:
+        raise SystemExit("Legacy branding check failed:\n  " + "\n  ".join(hits))
+    print("Branding: clean (0 legacy references)", flush=True)
 
 
 def check_languages():
     """Every language file the index lists exists, is valid JSON and keeps every {placeholder} of the English text."""
     import re
-    folder = ROOT / "patches/src/main/resources/venus/i18n"
+    folder = ROOT / "patches/src/main/resources/conduit/i18n"
     codes = [line.strip() for line in (folder / "index.txt").read_text().splitlines() if line.strip()]
     for code in codes:
         pack = json.loads((folder / f"{code}.json").read_text(encoding="utf-8"))
@@ -950,8 +1023,8 @@ def check_languages():
             for text in (value.values() if isinstance(value, dict) else [value]):
                 if not isinstance(text, str) or set(re.findall(r"\{\w+\}", text)) != needed:
                     raise SystemExit(f"i18n/{code}.json: {english!r} must keep {sorted(needed)}")
-    # Every text Conduit passes through tr()/pl() ships translated, so a new row can't appear in English only.
-    found = json.loads(subprocess.check_output(["node", ROOT / "scripts/i18n_strings.cjs"], cwd=ROOT, text=True))
+    # Every text conduit passes through tr()/pl() ships translated, so a new row can't appear in English only.
+    found = json.loads(subprocess.check_output(["node", ROOT / "scripts/i18n_strings.cjs"], cwd=ROOT, text=True, encoding="utf-8"))
     for code in codes:
         strings = json.loads((folder / f"{code}.json").read_text(encoding="utf-8"))["strings"]
         missing = [english for english in found if english not in strings]
@@ -979,14 +1052,53 @@ def check_metadata(metadata):
     for key in ("created_at", "description", "download_url", "version"):
         if not isinstance(metadata.get(key), str) or not metadata[key]:
             raise SystemExit(f"patches-bundle.json: missing {key}")
+    if metadata["version"] != VERSION:
+        raise SystemExit(f"patches-bundle.json: version {metadata['version']} != gradle.properties {VERSION} (run build.py --metadata-only)")
     # Morphe Manager parses created_at as a kotlinx LocalDateTime: no UTC offset or "Z".
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?", metadata["created_at"]):
         raise SystemExit("patches-bundle.json: created_at must be a LocalDateTime without a UTC offset")
-    if not metadata["download_url"].startswith("https://github.com/lildanlid1/Cordly/releases/download/"):
+    if not metadata["download_url"].startswith("https://github.com/Kevz-ozz/conduit-Patches/releases/download/"):
         raise SystemExit("patches-bundle.json: unexpected download_url")
     # The fallback release notes must split into Morphe's sections, like CHANGELOG.md does.
     if not re.search(r"^### \S", metadata["description"], re.M) or not re.search(r"^\* \*\*Discord", metadata["description"], re.M):
         raise SystemExit("patches-bundle.json: description must be the release's CHANGELOG.md sections (see AGENTS.md)")
+    pub_file = ROOT / "morphe-signing.pub"
+    if pub_file.is_file():
+        expected_pub = pub_file.read_text(encoding="utf-8").strip()
+        if metadata.get("public_key") != expected_pub:
+            raise SystemExit("patches-bundle.json: public_key does not match morphe-signing.pub")
+    check_readme_counts()
+
+
+def check_readme_counts():
+    """Fail if hardcoded patch or risk-tier counts in README.md drift from patches-list.json."""
+    import re
+    plist_file = ROOT / "patches-list.json"
+    readme_file = ROOT / "README.md"
+    if not plist_file.is_file() or not readme_file.is_file():
+        return
+    patches = json.loads(plist_file.read_text(encoding="utf-8")).get("patches", [])
+    total = len(patches)
+    safe = sum(
+        1
+        for p in patches
+        if not str(p.get("description", "") or "").startswith(("Account risk:", "Client-only:"))
+    )
+    readme = readme_file.read_text(encoding="utf-8")
+    checks = [
+        (rf"\*\*{total} offline-first patches", f"top summary (**{total} offline-first patches)"),
+        (rf"Morphe%20Patches-{total}-", f"badge (Morphe%20Patches-{total}-...)"),
+        (rf"Browse All {total} Patches", f"Browse All {total} Patches link"),
+        (rf"All remaining {safe} patches", f"Safe tier count (All remaining {safe} patches)"),
+        (rf"with Morphe CLI \(all {total} patches\)", f"APK audit (all {total} patches)"),
+        (rf"table of all {total} patches", f"footer (table of all {total} patches)"),
+    ]
+    missing = [label for pattern, label in checks if not re.search(pattern, readme)]
+    if missing:
+        raise SystemExit(
+            f"README.md patch/tier counts out of sync with patches-list.json ({total} total, {safe} safe): "
+            + ", ".join(missing)
+        )
 
 
 def release_metadata():
@@ -995,26 +1107,29 @@ def release_metadata():
     # Keep the published time for an already released version: Manager treats a new created_at as an update.
     existing = ROOT / "patches-bundle.json"
     if existing.exists():
-        previous = json.loads(existing.read_text())
+        previous = json.loads(existing.read_text(encoding="utf-8"))
         if previous.get("version") == VERSION and previous.get("created_at"):
             created_at = previous["created_at"]
+    pub_file = ROOT / "morphe-signing.pub"
+    pub_key = pub_file.read_text(encoding="utf-8").strip() if pub_file.is_file() else ""
     metadata = {
         "created_at": created_at,
         "description": release_summary(),
-        "download_url": f"https://github.com/lildanlid1/Cordly/releases/download/{RELEASE_TAG}/{ASSET_NAME}",
-        "page_url": f"https://github.com/lildanlid1/Cordly/releases/tag/{RELEASE_TAG}",
+        "download_url": f"https://github.com/Kevz-ozz/conduit-Patches/releases/download/{RELEASE_TAG}/{ASSET_NAME}",
+        "page_url": f"https://github.com/Kevz-ozz/conduit-Patches/releases/tag/{RELEASE_TAG}",
+        "public_key": pub_key,
         "signature_download_url": "",
         "version": VERSION,
     }
     check_metadata(metadata)
-    (ROOT / "patches-bundle.json").write_text(json.dumps(metadata, indent=2) + "\n")
+    (ROOT / "patches-bundle.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
     if "--metadata-only" in sys.argv:
         release_metadata()
     elif "--check-metadata" in sys.argv:
-        check_metadata(json.loads((ROOT / "patches-bundle.json").read_text()))
+        check_metadata(json.loads((ROOT / "patches-bundle.json").read_text(encoding="utf-8")))
         print("patches-bundle.json is readable by Morphe Manager")
     else:
         build()

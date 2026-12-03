@@ -4,7 +4,7 @@
     python3 tests/ui/i18n.py add texts.json    # {"English": {"de": "...", "fr": "...", ...every language}, ...}
 Plural texts take a dict per language ({"one": ..., "other": ...}). Every translation is still hand-written (AGENTS.md)."""
 import glob, json, os, subprocess, sys
-LANG = 'patches/src/main/resources/venus/i18n'
+LANG = 'patches/src/main/resources/conduit/i18n'
 def write(path, data): open(path, 'w').write(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
 def files():
     for path in sorted(glob.glob(LANG + '/*.json')):

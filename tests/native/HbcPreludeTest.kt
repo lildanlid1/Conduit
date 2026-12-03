@@ -1,4 +1,4 @@
-package app.venus.patches
+package app.conduit.patches
 
 import java.io.File
 import java.io.RandomAccessFile
@@ -18,7 +18,7 @@ fun main(args: Array<String>) {
         check(sha1(bytes.copyOf(bytes.size - 20)).contentEquals(bytes.copyOfRange(bytes.size - 20, bytes.size)))
     }
     val cases = mutableListOf(
-        "normal" to "globalThis.__venusProbe = 42; print('HBC98_PRELUDE_PASS');",
+        "normal" to "globalThis.__conduitProbe = 42; print('HBC98_PRELUDE_PASS');",
         "throwing" to "throw new Error('guarded bootstrap failure');"
     )
     if (args.size == 3) cases.add("environment" to File(args[2]).readText())

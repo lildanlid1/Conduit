@@ -1,8 +1,8 @@
-// Lists every plural pair Conduit shows ({plural: singular}), from pl(), take() and count() calls in bootstrap.js.
+// Lists every plural pair conduit shows ({plural: singular}), from pl(), take() and count() calls in bootstrap.js.
 // Zero external dependencies (no Acorn): node scripts/i18n_plurals.cjs > work/plurals.json
 const fs = require('node:fs');
 const {tokenize, splitArgs} = require('./i18n_strings.cjs');
-const source = fs.readFileSync('patches/src/main/resources/venus/bootstrap.js', 'utf8').replace('/*__FEATURES__*/', '{}');
+const source = fs.readFileSync('patches/src/main/resources/conduit/bootstrap.js', 'utf8').replace('/*__FEATURES__*/{}', '{}');
 const tokens = tokenize(source);
 const pairs = {};
 

@@ -128,9 +128,6 @@ gradle-app.setting
 # Dependency directories
 node_modules/
 
-# gradle properties, due to Github token
-./gradle.properties
-
 # Ignore IDEA files
 .idea/
 local.properties
@@ -139,3 +136,11 @@ local.properties
 __pycache__/
 *.pyc
 /work-build.log
+
+# Morphe Ed25519 signing private key (NEVER commit)
+morphe-signing.key
+
+# Local AI agent skills/config (keep local only)
+.agents/
+AGENTS.md
+graphify-out/

@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CHANGELOG = ROOT / "CHANGELOG.md"
-REPOS = ("https://github.com/lildanlid1/Cordly", "https://github.com/VenusIsJaded/Venus-Patches")
+REPO = "https://github.com/Kevz-ozz/conduit-Patches"
 
 # The headings Morphe Manager maps to its own icons and titles, in the order they're written. App support comes
 # first, so the Discord version a release works with is the first thing you read.
@@ -43,7 +43,7 @@ def entries(text):
 
 
 def check():
-    text = CHANGELOG.read_text()
+    text = CHANGELOG.read_text(encoding="utf-8")
     if BANNED.search(text):
         raise SystemExit(f"CHANGELOG.md: remove '{BANNED.search(text).group(0)}' (see AGENTS.md)")
     seen = set()
@@ -52,7 +52,7 @@ def check():
             raise SystemExit(f"CHANGELOG.md: {version} is listed twice")
         seen.add(version)
         url = HEADING.match(heading).group("url")
-        if url and (not any(url.startswith(f"{repo}/compare/v") for repo in REPOS) or not url.endswith(f"...v{version}")):
+        if url and (not url.startswith(f"{REPO}/compare/v") or not url.endswith(f"...v{version}")):
             raise SystemExit(f"CHANGELOG.md: {version} compare link should end in ...v{version}")
         order, section, bullets = [], None, 0
         for line in body.splitlines():
@@ -82,7 +82,7 @@ def check():
 
 
 def notes(version):
-    for found, heading, body in entries(CHANGELOG.read_text()):
+    for found, heading, body in entries(CHANGELOG.read_text(encoding="utf-8")):
         if found == version.lstrip("v"):
             return heading + "\n\n" + body + "\n"
     raise SystemExit(f"CHANGELOG.md has no {version}")
