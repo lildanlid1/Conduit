@@ -3,7 +3,7 @@
 //   node tests/badge_engine.cjs
 const fs = require('node:fs');
 const path = require('node:path');
-const src = fs.readFileSync(path.join(__dirname, '../patches/src/main/resources/venus/bootstrap.js'), 'utf8');
+const src = fs.readFileSync(path.join(__dirname, '../patches/src/main/resources/conduit/bootstrap.js'), 'utf8');
 const cut = (from, to) => {
     const a = src.indexOf(from), b = src.indexOf(to, a);
     if (a < 0 || b < 0) throw new Error('bootstrap.js moved: ' + from);
@@ -38,17 +38,21 @@ function world(opts = {}) {
         },
         get: async req => {
             if (req.url === '/games/detectable') return {body: []};
-            if (req.url.startsWith('/users/@me')) return {body: {analytics_token: 'AT'}};
+            if (req.url.startsWith('/users/@me')) return {body: {id: '111111111111111111', analytics_token: 'AT'}};
             throw new Error('unexpected GET ' + req.url);
         },
     };
     const factory = new Function('env', 'later', 'clearTimeout', 'http', 'nowFn', 'dispatched', `
         const Date = (() => { const R = globalThis.Date; function D(...a) { return a.length ? new R(...a) : new R(nowFn()); } D.now = nowFn; D.UTC = R.UTC; return D; })();
-        const settings = env.settings, global = {clearTimeout}, features = {badges:true};
+        const settings = env.settings, global = {clearTimeout, __r: id => id === 1098 ? {getToken: () => "TOK"} : null}, features = {badges:true};
         function enabled(k) { return !!settings[k]; }
         function notify() {} function save() {} function backgroundSync() {}
         function currentId() { return "111111111111111111"; }
-        function inspectedExport(id) { return id === 502 ? {getAnalyticsToken: () => "AT", getSessionId: () => "S"} : null; }
+        function inspectedExport(id) {
+            if (id === 502) return {getId: () => "111111111111111111", getAnalyticsToken: () => "AT", getSessionId: () => "S"};
+            if (id === 1098) return {getToken: () => "TOK"};
+            return null;
+        }
         function questDesktopProperties() {} const quest = {desktop:{session:"hs", signature:"ls"}};
         function questRequest(url, body, desktop, method, active) {
             const request = {url}; if (body !== undefined) request.body = body;
@@ -95,7 +99,7 @@ const heartbeats = w => events(w, 'running_game_heartbeat');
         ok(events(w, 'launch_game').length === 2 && heartbeats(w).filter(e => e.properties.initial_heartbeat).length === 2, 'each game sends launch_game and an initial heartbeat');
         ok(w.api.badges.played.size === 2, 'both games count as played as soon as they start');
         const sockets = w.dispatched.filter(d => d.type === 'LOCAL_ACTIVITY_UPDATE' && d.activity).map(d => d.socketId);
-        ok(sockets.includes('venus-badges') && sockets.includes('venus-badges-1'), 'each game shows on the profile under its own socket');
+        ok(sockets.includes('conduit-badges') && sockets.includes('conduit-badges-1'), 'each game shows on the profile under its own socket');
         const before = w.sent.length;
         await w.advance(5 * 60000);
         const batch = w.sent.slice(before).find(s => s.events.every(e => e.type === 'running_game_heartbeat'));

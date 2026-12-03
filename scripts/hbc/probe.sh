@@ -1,8 +1,8 @@
 #!/bin/sh
-# Boot the real Discord bundle with a Venus runtime on the HBC98 VM, then run a probe script inside it
+# Boot the real Discord bundle with a Conduit runtime on the HBC98 VM, then run a probe script inside it
 # (developer-only; nothing here ships). React Native's own initializer runs first (tests/hermes-startup.js), then
-# the probe, which can require Metro modules with metro(id) and, with --debug, read Venus internals through
-# globalThis.__venusDbg(). __ASSET_IDS__ in the probe expands to every AssetRegistry module ID.
+# the probe, which can require Metro modules with metro(id) and, with --debug, read Conduit internals through
+# globalThis.__conduitDbg(). __ASSET_IDS__ in the probe expands to every AssetRegistry module ID.
 #   sh scripts/hbc/probe.sh probe.js                 # against patches/build/bootstrap.js
 #   sh scripts/hbc/probe.sh probe.js --debug a,b,c   # compacts a copy exposing those top-level names
 #   FEATURES='{iconPacks:true}' sh scripts/hbc/probe.sh probe.js
@@ -38,5 +38,5 @@ open(sys.argv[3], 'w').write(src.replace(mark, mark + '\n' + probe))
 PY
 { cat "$OUT/startup.js"; echo; sed "s#/\*__FEATURES__\*/#$FEATURES#" "$RUNTIME"; } > "$OUT/combined.js"
 java -Xmx600m -cp patches/build/hbc-prelude-tests.jar:patches/build/classes.jar:work/tools/morphe.jar \
-  app.venus.patches.HbcPreludeTestKt "$BUNDLE" "$OUT/build" "$OUT/combined.js" >/dev/null
+  app.conduit.patches.HbcPreludeTestKt "$BUNDLE" "$OUT/build" "$OUT/combined.js" >/dev/null
 timeout 120 work/hermes/hermes-vm "$OUT/build/environment.hbc"

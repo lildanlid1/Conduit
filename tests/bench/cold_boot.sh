@@ -24,7 +24,7 @@ for pair in "old:$OLD" "new:$NEW"; do
   name=${pair%%:*}; file=${pair#*:}
   { cat tests/hermes-startup.js; echo; sed "s#/\*__FEATURES__\*/#$FEATURES#" "$file"; } > "$OUT/combined-$name.js"
   java -Xmx600m -cp patches/build/hbc-prelude-tests.jar:patches/build/classes.jar:work/tools/morphe.jar \
-    app.venus.patches.HbcPreludeTestKt "$BUNDLE" "$OUT/$name" "$OUT/combined-$name.js" | tail -1
+    app.conduit.patches.HbcPreludeTestKt "$BUNDLE" "$OUT/$name" "$OUT/combined-$name.js" | tail -1
   rm -f "$OUT/$name/invalid.hbc" "$OUT/$name/normal.hbc" "$OUT/$name/throwing.hbc"
   work/hermes/hermes-vm "$OUT/$name/environment.hbc" | grep -q HBC98_REAL_RN_ENVIRONMENT_PASS ||
     { echo "$name: patched bundle did not boot (no HBC98_REAL_RN_ENVIRONMENT_PASS)" >&2; exit 1; }

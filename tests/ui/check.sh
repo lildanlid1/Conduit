@@ -3,10 +3,10 @@
 # the runtime still parses, and every tr()/pl() text is in every language with its {placeholders}.
 cd "$(dirname "$0")/../.."
 mkdir -p work
-sed 's#/\*__FEATURES__\*/#{}#' patches/src/main/resources/venus/bootstrap.js > work/check-bootstrap.js && node --check work/check-bootstrap.js || exit 1
+sed 's#/\*__FEATURES__\*/#{}#' patches/src/main/resources/conduit/bootstrap.js > work/check-bootstrap.js && node --check work/check-bootstrap.js || exit 1
 python3 - <<'PY'
 import json, re, subprocess, sys
-folder = 'patches/src/main/resources/venus/i18n'
+folder = 'patches/src/main/resources/conduit/i18n'
 codes = [l.strip() for l in open(folder + '/index.txt') if l.strip()]
 found = json.loads(subprocess.check_output(['node', 'scripts/i18n_strings.cjs'], text=True))
 bad = 0

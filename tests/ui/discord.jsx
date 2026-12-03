@@ -1,4 +1,4 @@
-// Stand-ins for the Discord 351.11 design-system components Conduit pages are built from, so the real bootstrap.js can be
+// Stand-ins for the Discord 355.10 design-system components Conduit pages are built from, so the real bootstrap.js can be
 // drawn in a browser. Not Discord's code: sizes follow Discord's redesign, colors are the real tokens decoded from the
 // APK (tests/ui/setup.sh) and icons are Discord's own PNGs. Close enough to judge layout, spacing, wording and states;
 // Discord's exact row padding and ripple effects only show on a phone.
@@ -26,7 +26,7 @@ export const tok = n => live(n) || T[n] || "#ff00ff";
 const ICON_PX = { xxs: 12, xs: 16, sm: 18, md: 24, lg: 32, refresh_sm: 20 };
 const ICON_FILE = name => "icons/design_components_icon_native_redesign_generated_images_" + name.toLowerCase();
 // Some icons ship as two layers (CircleMinusIconPrimary + ...Secondary); both are drawn in the icon's color.
-const LAYERED = window.__venusLayered || new Set();
+const LAYERED = window.__conduitLayered || new Set();
 export function makeIcon(name) {
   const layers = LAYERED.has(name.toLowerCase()) ? [ICON_FILE(name) + "primary.png", ICON_FILE(name) + "secondary.png"] : [ICON_FILE(name) + ".png"];
   function Icon(props) {

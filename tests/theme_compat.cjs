@@ -1,4 +1,4 @@
-// Developer harness for Custom themes: installs every real published Revenge / Vendetta theme through the real
+// Developer harness for Custom themes: installs every real published legacy community theme formats theme through the real
 // Custom themes page (link field + Install), against Discord's real color tables decoded from the bundle, and
 // reports what each theme changes, what it couldn't place, whether turning it off restores Discord exactly, and
 // how long compiling takes.
@@ -10,7 +10,7 @@
 // Not part of the shipped patch or the build.
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
-const src = fs.readFileSync(process.env.VENUS_RUNTIME_PATH || path.join(ROOT, 'patches/src/main/resources/venus/bootstrap.js'), 'utf8');
+const src = fs.readFileSync(process.env.CONDUIT_RUNTIME_PATH || path.join(ROOT, 'patches/src/main/resources/conduit/bootstrap.js'), 'utf8');
 const TABLES = JSON.parse(fs.readFileSync(path.join(ROOT, 'work/discord_colors.json'), 'utf8'));
 const index = JSON.parse(fs.readFileSync(path.join(ROOT, 'work/themes/index.json'), 'utf8'));
 const SLOTS = Object.values(TABLES.themes);
@@ -44,7 +44,7 @@ function pageNodes(tree) {
 }
 function bootWith(tables) {
     const context = vm.createContext({console:{warn(){}}, setTimeout, clearTimeout});
-    vm.runInContext(src.replace('/*__FEATURES__*/', JSON.stringify({customThemes:true})), context);
+    vm.runInContext(src.replace('/*__FEATURES__*/{}', JSON.stringify({customThemes:true})), context);
     const factories = new Map();
     context.__d = (factory, id) => factories.set(id, factory);
     const load = (exports, id) => {
@@ -67,7 +67,7 @@ function bootWith(tables) {
         [ID.SemanticColorExperiments]:{_private:{SemanticColorExperiments:tables.exp}}, [ID.toasts]:{default:{open(){}}},
         [ID.TableRow]:{TableRow:'Row'}, [ID.TableRowGroup]:{TableRowGroup:'Group'}, [ID.TextInput]:{TextInput:'Input'}};
     context.__r = id => modules[id] || null;
-    return {context, api:context.__venusPatches, load, React};
+    return {context, api:context.__conduitPatches, load, React};
 }
 // What Discord would draw for a token: resolveSemanticColor (587) reads an active experiment override first.
 function resolve(tables, token, slot) {
@@ -87,7 +87,7 @@ async function install(b, url, text) {
     let draft = url;
     b.React.useState = init => typeof init === 'string' ? [draft, v => { draft = v; }] : [init, () => {}];
     const registry = b.load({SETTING_RENDERER_CONFIG:{ACCOUNT:{type:'route', IconComponent(){}}}}, ID.SettingsRegistry).SETTING_RENDERER_CONFIG;
-    const page = () => pageNodes(registry.VENUS_CUSTOMTHEMES.screen.getComponent()());
+    const page = () => pageNodes(registry.CONDUIT_CUSTOMTHEMES.screen.getComponent()());
     const button = page().find(n => n.props && n.props.accessibilityLabel === 'Install');
     if (!button) return {error:'no Install button (page did not render)', ms:0};
     const t0 = process.hrtime.bigint();
@@ -124,9 +124,9 @@ const hexOf = v => { const c = Array.isArray(v) ? v[0] : v; if (typeof c !== 'st
             if (own.length) return !own.some(token => String(after[token + ':' + SLOTS[0]]).split('@')[0].toLowerCase().slice(0, 7) === h);
             return !drawn.has(h);
         }).map(([k]) => k);
-        // Revenge's false means "keep Discord's color for this slot": a theme key named after a current token must
+        // legacy theme-format false means "keep Discord's color for this slot": a theme key named after a current token must
         // leave those slots on Discord's own raw key
-        // (which the theme's rawColors may still recolor, as in Revenge).
+        // (which the theme's rawColors may still recolor, as in community).
         const falseSlotsChanged = Object.entries(declaredKeys).filter(([k, v]) => k in TABLES.sem && Array.isArray(v))
             .flatMap(([k, v]) => v.slice(0, 4).map((c, i) => c === false && (tables.sem[k][SLOTS[i]] || {}).raw !== (TABLES.sem[k][SLOTS[i]] || {}).raw ? k + ':' + SLOTS[i] : null)).filter(Boolean);
         // Theme switch cost on its own: off then on again recompiles the whole theme into the tables.
@@ -151,7 +151,7 @@ const hexOf = v => { const c = Array.isArray(v) ? v[0] : v; if (typeof c !== 'st
       }
       b.api.setSetting('customThemes', false);
       if (JSON.stringify(snapshot(tables)) !== JSON.stringify(base)) chainLeaks.push('(off after chain)');
-      const left = Object.keys(tables.raw).filter(k => k.startsWith('__VENUS_')).length;
+      const left = Object.keys(tables.raw).filter(k => k.startsWith('__CONDUIT_')).length;
       if (left) chainLeaks.push(left + ' synthetic keys left after off'); }
     const ok = results.filter(r => !r.error), times = ok.map(r => r.ms).sort((a, b) => a - b);
     const pct = p => times.length ? times[Math.min(times.length - 1, Math.floor(times.length * p))].toFixed(2) : '-';
