@@ -59,19 +59,6 @@ jobs:
           fi
           node scripts/hbc/runtime_audit.cjs --built
 
-      - name: Capture failed build outputs for runtime diagnosis
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: conduit-build-diagnostics
-          path: |
-            patches/build/bootstrap.js
-            patches/build/bootstrap.hbc
-            patches/build/libs/*.mpp
-            patches/build/libs/SHA256SUMS
-          if-no-files-found: warn
-          retention-days: 1
-
       - name: Precompile conduit runtime to HBC98 (bootstrap.hbc)
         run: |
           sed 's|/\*__FEATURES__\*/{}|globalThis.__conduitFeatures|g' patches/build/bootstrap.js > patches/build/bootstrap.precompile.js

@@ -466,7 +466,7 @@ for (const mode of ['OFF', 'ON']) {
     factories[17062](bootSandbox, bootSandbox.__r, x => x, x => x, m17062Ready, m17062Ready.exports, []);
     const cfgKeys = Object.keys(m17062Ready.exports.SETTING_RENDERER_CONFIG || {});
     if (bootWarns.length) errors.push(`Boot warnings: ${bootWarns.join('; ')}`);
-    for (const reqKey of ['conduit_HUB', 'conduit_PLUGINS', 'conduit_CUSTOMWALLPAPER', 'conduit_CUSTOMADDONS']) {
+    for (const reqKey of ['CONDUIT_HUB', 'CONDUIT_PLUGINS', 'CONDUIT_CUSTOMWALLPAPER', 'CONDUIT_CUSTOMADDONS']) {
         if (!cfgKeys.includes(reqKey)) errors.push(`Boot route missing from SETTING_RENDERER_CONFIG: ${reqKey}`);
     }
 }
