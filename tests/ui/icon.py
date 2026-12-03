@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Finds the Metro module that exports a Discord icon, for venusIcon(id, name) and rowIcon(id, name).
+"""Finds the Metro module that exports a Discord icon, for conduitIcon(id, name) and rowIcon(id, name).
     python3 tests/ui/icon.py NewUserIcon [MoreIcon ...]     # first run indexes the bundle (~1 min), then instant
     python3 tests/ui/icon.py --list user                     # every icon name containing "user"
 Needs work/new/assets/index.android.bundle (tests/ui/setup.sh extracts it). Add each new one to BOOTSTRAP_MODULES."""

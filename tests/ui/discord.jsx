@@ -1,4 +1,4 @@
-// Stand-ins for the Discord 351.11 design-system components Conduit pages are built from, so the real bootstrap.js can be
+// Stand-ins for the Discord 355.10 design-system components conduit pages are built from, so the real bootstrap.js can be
 // drawn in a browser. Not Discord's code: sizes follow Discord's redesign, colors are the real tokens decoded from the
 // APK (tests/ui/setup.sh) and icons are Discord's own PNGs. Close enough to judge layout, spacing, wording and states;
 // Discord's exact row padding and ripple effects only show on a phone.
@@ -10,7 +10,7 @@ import tokensAll from "../../work/ui/tokens.json";
 export const W = window.innerWidth || 412;
 export const themeName = new URLSearchParams(location.search).get("theme") || "dark";
 export const T = tokensAll[themeName] || tokensAll.dark;
-// Discord's real color tables (work/discord_colors.json), handed to Conduit as modules 589/590/591 so a theme it compiles
+// Discord's real color tables (work/discord_colors.json), handed to conduit as modules 589/590/591 so a theme it compiles
 // (Custom themes, Material You colors) shows on every stand-in. Read live: a theme rewrites them in place.
 export const tables = { raw: null, sem: null };
 const SLOT = { dark: "dark", light: "light", midnight: "midnight", darker: "darker" }[themeName] || "dark";
@@ -26,7 +26,7 @@ export const tok = n => live(n) || T[n] || "#ff00ff";
 const ICON_PX = { xxs: 12, xs: 16, sm: 18, md: 24, lg: 32, refresh_sm: 20 };
 const ICON_FILE = name => "icons/design_components_icon_native_redesign_generated_images_" + name.toLowerCase();
 // Some icons ship as two layers (CircleMinusIconPrimary + ...Secondary); both are drawn in the icon's color.
-const LAYERED = window.__venusLayered || new Set();
+const LAYERED = window.__conduitLayered || new Set();
 export function makeIcon(name) {
   const layers = LAYERED.has(name.toLowerCase()) ? [ICON_FILE(name) + "primary.png", ICON_FILE(name) + "secondary.png"] : [ICON_FILE(name) + ".png"];
   function Icon(props) {
@@ -151,9 +151,9 @@ export function createStyles(spec) {
 }
 export const colors = new Proxy({}, { get: (_, k) => typeof k === "string" && T[k] ? { __token: k } : undefined });
 
-// Discord's SettingsList, enough to draw the Features list and its rows (toggle, pressable, route) from Conduit's nodes.
+// Discord's SettingsList, enough to draw the Features list and its rows (toggle, pressable, route) from conduit's nodes.
 // Like Discord's SettingsList (15733): the rows come through toSettingListItems (15736) and each is drawn by renderSettingItem
-// (15735), the two places Conduit changes, and the list redraws when SettingBlocklistStore (15601) changes.
+// (15735), the two places conduit changes, and the list redraws when SettingBlocklistStore (15601) changes.
 export function makeSettingsList(registry) {
   return function SettingsList({ node }) {
     const [, bump] = React.useState(0);

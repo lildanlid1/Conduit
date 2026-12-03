@@ -5,7 +5,7 @@
     python3 scripts/hbc/find_apkm.py --list [folder] # every APKM found, and why it was or wasn't picked
 
 Only complete files count: one that opens as a ZIP and has base.apk, so a half-uploaded file is skipped instead of
-failing later inside unzip. Among those, an APKM whose info.json is the Discord build Conduit supports (versionCode from
+failing later inside unzip. Among those, an APKM whose info.json is the Discord build conduit supports (versionCode from
 AppTarget in DiscordPatches.kt) wins over any other version; ties go to the newest upload. Uploading the same file
 twice (Discord.apkm, "Discord (2).apkm") is harmless: either copy is fine.
 """
@@ -15,7 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 def supported_code():
-    source = (ROOT / "patches/src/main/kotlin/app/venus/patches/DiscordPatches.kt").read_text()
+    source = (ROOT / "patches/src/main/kotlin/app/conduit/patches/DiscordPatches.kt").read_text()
     match = re.search(r"versionCode\s*=\s*(\d+)", source)
     return match.group(1) if match else None
 
@@ -58,7 +58,7 @@ def main():
     if best is None:
         sys.exit(f"No complete Discord .apkm in {folder}; pass its path")
     if usable[0][2] != want:
-        print(f"Warning: {best.name} is Discord {usable[0][3] or usable[0][2]}, Conduit supports versionCode {want}", file=sys.stderr)
+        print(f"Warning: {best.name} is Discord {usable[0][3] or usable[0][2]}, conduit supports versionCode {want}", file=sys.stderr)
     print(best)
 
 
