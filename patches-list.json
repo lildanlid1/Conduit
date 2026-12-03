@@ -412,7 +412,7 @@
     },
     {
       "name": "Conduit button on profile bar",
-      "description": "A shortcut to Bettercord settings, next to the notifications bell.",
+      "description": "A shortcut to Conduit settings, next to the notifications bell.",
       "default": true,
       "category": "Core & Branding",
       "dependencies": [
@@ -446,7 +446,7 @@
     },
     {
       "name": "Conduit settings",
-      "description": "Adds Bettercord to Discord's settings, where you turn each feature on or off, in your language. Needed by every feature.",
+      "description": "Adds Conduit to Discord's settings, where you turn each feature on or off, in your language. Needed by every feature.",
       "default": true,
       "category": "Core & Branding",
       "dependencies": [
@@ -1367,10 +1367,10 @@
         {
           "key": "appName",
           "title": "App name",
-          "description": "Name shown under the icon. Leave as Bettercord, or clear / type Discord to keep the original name.",
+          "description": "Name shown under the icon. Leave as Conduit, or clear / type Discord to keep the original name.",
           "required": false,
           "type": "kotlin.String",
-          "default": "Bettercord",
+          "default": "Conduit",
           "values": null
         },
         {
@@ -1379,9 +1379,9 @@
           "description": "Side-by-side installs next to Play Store Discord without uninstalling it first. Replace overwrites stock Discord.",
           "required": true,
           "type": "kotlin.String",
-          "default": "com.discord.bettercord",
+          "default": "com.discord.conduit",
           "values": {
-            "Side-by-side next to Discord (Recommended)": "com.discord.bettercord",
+            "Side-by-side next to Discord (Recommended)": "com.discord.conduit",
             "Replace stock Discord": "com.discord"
           }
         },
@@ -1393,7 +1393,7 @@
           "type": "kotlin.String",
           "default": null,
           "values": {
-            "Bettercord Indigo": "#6366F1",
+            "Conduit Indigo": "#6366F1",
             "AMOLED Pitch Black": "#000000",
             "Discord Dark": "#23272A",
             "Blurple": "#5865F2",
@@ -1440,7 +1440,7 @@
           "type": "kotlin.String",
           "default": null,
           "values": {
-            "Bettercord Indigo": "#6366F1",
+            "Conduit Indigo": "#6366F1",
             "AMOLED Pitch Black": "#000000",
             "Discord Dark": "#23272A",
             "Blurple": "#5865F2",
@@ -1496,7 +1496,7 @@
     },
     {
       "name": "Custom in-app branding",
-      "description": "Customize Bettercord's Settings title, Hub wordmark, and optional chat input placeholder live inside Discord.",
+      "description": "Customize Conduit's Settings title, Hub wordmark, and optional chat input placeholder live inside Discord.",
       "default": false,
       "category": "Core & Branding",
       "dependencies": [
@@ -1701,7 +1701,7 @@
     },
     {
       "name": "Direct friend invite links",
-      "description": "Create, share, and revoke direct discord.gg friend invite links straight from Bettercord settings.",
+      "description": "Create, share, and revoke direct discord.gg friend invite links straight from Conduit settings.",
       "default": false,
       "category": "Servers & Profiles",
       "dependencies": [
@@ -1910,7 +1910,7 @@
     },
     {
       "name": "Discord Achievements",
-      "description": "Client-side Discord achievements inspired by ilickft's earlier community achievements concept — earn trophies as you chat, react, join calls, and customize Bettercord.",
+      "description": "Client-side Discord achievements inspired by ilickft's earlier community achievements concept — earn trophies as you chat, react, join calls, and customize Conduit.",
       "default": true,
       "category": "Servers & Profiles",
       "dependencies": [
@@ -2726,7 +2726,7 @@
     },
     {
       "name": "HypeSquad house",
-      "description": "Join or leave a HypeSquad house (Bravery, Brilliance or Balance) from Bettercord settings. Discord limits how often you can change house.",
+      "description": "Join or leave a HypeSquad house (Bravery, Brilliance or Balance) from Conduit settings. Discord limits how often you can change house.",
       "default": false,
       "category": "Servers & Profiles",
       "dependencies": [
@@ -3919,7 +3919,7 @@
     },
     {
       "name": "Quick privacy toggles",
-      "description": "One-tap controls in Bettercord Hub & settings for Online/Idle/DND/Invisible status, Activity Sharing, Hide Typing, and Stealth mode.",
+      "description": "One-tap controls in Conduit Hub & settings for Online/Idle/DND/Invisible status, Activity Sharing, Hide Typing, and Stealth mode.",
       "default": true,
       "category": "Core & Branding",
       "dependencies": [
@@ -4191,7 +4191,7 @@
     },
     {
       "name": "Remove anything",
-      "description": "Tap a button you never use to remove it, right where it is: turn on removal mode, then tap the red X on the voice message, attach, gift, call, video, search, Quests, Shop or Nitro buttons, the Quests banner, attach menu items, message menu rows and quick reactions, profile menu items, Settings rows and more. Bring them back any time in Bettercord.",
+      "description": "Tap a button you never use to remove it, right where it is: turn on removal mode, then tap the red X on the voice message, attach, gift, call, video, search, Quests, Shop or Nitro buttons, the Quests banner, attach menu items, message menu rows and quick reactions, profile menu items, Settings rows and more. Bring them back any time in Conduit.",
       "default": false,
       "category": "Appearance & Themes",
       "dependencies": [

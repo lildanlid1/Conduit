@@ -16,8 +16,8 @@ Total patches: **170** — Discord Android `355.10 - Stable` (`355010`).
 | `Auto-mute new servers` | On | Automatically mutes and suppresses @everyone/@here/role pings on newly joined servers without touching existing ones. |
 | `Auto-spoiler media uploads` | Off | Automatically marks outgoing photos, videos, or all file uploads as spoilers across all chats, servers, or NSFW channels. |
 | `Banners in Do Not Disturb` | Off | New messages still pop up at the top while you're on Do Not Disturb, without a sound. |
-| `Conduit button on profile bar` | On | A shortcut to Bettercord settings, next to the notifications bell. |
-| `Conduit settings` | On | Adds Bettercord to Discord's settings, where you turn each feature on or off, in your language. Needed by every feature. |
+| `Conduit button on profile bar` | On | A shortcut to Conduit settings, next to the notifications bell. |
+| `Conduit settings` | On | Adds Conduit to Discord's settings, where you turn each feature on or off, in your language. Needed by every feature. |
 | `Bring back Tenor GIFs` | On | Tenor GIFs show in Discord's GIF picker again, mixed with Discord's own or on their own. Inspired by BringBackTenor by Livie. |
 | `Browse & save server emojis` | On | Adds Browse emojis & stickers to any server hold menu with search, CDN link copy, and gallery download. |
 | `Bulk delete messages` | Off | Select multiple messages and delete them all at once, in one chat or across channels, servers and DMs. |
@@ -45,19 +45,19 @@ Total patches: **170** — Discord Android `355.10 - Stable` (`355010`).
 | `Custom Rich Presence` | Off | Rich Presence Studio: custom Playing/Streaming/Listening/Watching/Competing status with images, 2 clickable buttons, party size, timers, and saved profiles. |
 | `Custom branding` | Off | Optional: Install side-by-side next to stock Discord, or pick a custom app name, icon color, and icon picture. Leave OFF to keep the normal Discord name and package. |
 | `Custom idle time` | Off | Choose how long Discord waits before setting you to Idle, or never. Discord's own time is 10 minutes. |
-| `Custom in-app branding` | Off | Customize Bettercord's Settings title, Hub wordmark, and optional chat input placeholder live inside Discord. |
+| `Custom in-app branding` | Off | Customize Conduit's Settings title, Hub wordmark, and optional chat input placeholder live inside Discord. |
 | `Custom status presets` | Off | Save unlimited Discord custom statuses (emoji, text, expiry, and online/idle/DND presence) and switch in one tap. |
 | `Custom themes` | On | Install color themes from a link and switch between them. Works with compatible community JSON themes. |
 | `Custom wallpapers` | Off | Upload a custom wallpaper from your device or URL with live preview, scaling, position, blur, brightness, and per-channel or full-UI scope. |
 | `Delete without a trace` | Off | Account risk: Blanks your message before deleting it, creating extra rapid API calls per delete. |
 | `Detailed message reactors` | On | Adds a View all reactors sheet to message hold menus that auto-loads reactors with one-tap ID copying. |
-| `Direct friend invite links` | Off | Create, share, and revoke direct discord.gg friend invite links straight from Bettercord settings. |
+| `Direct friend invite links` | Off | Create, share, and revoke direct discord.gg friend invite links straight from Conduit settings. |
 | `Disable advertising identifiers` | On | Stops Discord and AppsFlyer from reading your Google advertising ID. Always on once patched. |
 | `Disable analytics` | On | Stops Discord's usage tracking and the analytics events it uploads. Always on once patched. |
 | `Disable crash reporting` | On | Stops crash reports, screenshots and system logs from being sent to Sentry. Always on once patched. |
 | `Disable install attribution` | On | Stops AppsFlyer from tracking how you installed the app. Some invite links that open before install may not work. |
 | `Disable telemetry and touch logging` | On | Stops performance tracking, per-screen smoothness stats and records of what you tap. Always on once patched. |
-| `Discord Achievements` | On | Client-side Discord achievements inspired by ilickft's earlier community achievements concept — earn trophies as you chat, react, join calls, and customize Bettercord. |
+| `Discord Achievements` | On | Client-side Discord achievements inspired by ilickft's earlier community achievements concept — earn trophies as you chat, react, join calls, and customize Conduit. |
 | `Discord timestamp builder` | On | Build and copy or insert <t:unix:style> Discord dynamic timestamps with live preview and quick date presets. |
 | `Double-tap to reply` | Off | Double-tap a message to reply, or your own to edit it. Triple-tap your own to delete it. Based on Geastures+ by kmmiio99o. |
 | `Download voice messages` | On | A Download button under each voice message saves it to your phone. Based on VoiceDownload by puv. |
@@ -81,7 +81,7 @@ Total patches: **170** — Discord Android `355.10 - Stable` (`355010`).
 | `Hide profile cosmetics` | Off | Hide avatar decorations, profile effects, nameplates, and server clan tags across chat and profiles. |
 | `Hide system messages` | Off | Filters noisy join, boost, pin, thread creation, and poll result system notices from chat. |
 | `Hide typing indicator` | On | Others won't see when you're typing. You still see when they are. |
-| `HypeSquad house` | Off | Join or leave a HypeSquad house (Bravery, Brilliance or Balance) from Bettercord settings. Discord limits how often you can change house. |
+| `HypeSquad house` | Off | Join or leave a HypeSquad house (Bravery, Brilliance or Balance) from Conduit settings. Discord limits how often you can change house. |
 | `Icon packs` | Off | Replace Discord's icons with community icon packs or a custom icon pack link. Works with Themes+ icon packs. |
 | `Invite link inspector` | On | Inspect any discord.gg or discord.com/invite link from a message's hold menu to view server name, member count, and verification level before joining. |
 | `Jump to first message` | On | A button to go straight to the start of a chat, channel or thread. |
@@ -116,7 +116,7 @@ Total patches: **170** — Discord Android `355.10 - Stable` (`355010`).
 | `Prevent voice note cancel` | Off | Stops accidental gesture slips or switching apps from cancelling a voice message recording. |
 | `Preview Discord message links` | On | Hold any message containing a discord.com/channels/... link to inspect the linked message or jump straight to it. |
 | `Preview servers without joining` | Off | Open a server from its ID or invite link and read it without joining. Based on GuildLurk by fshin. |
-| `Quick privacy toggles` | On | One-tap controls in Bettercord Hub & settings for Online/Idle/DND/Invisible status, Activity Sharing, Hide Typing, and Stealth mode. |
+| `Quick privacy toggles` | On | One-tap controls in Conduit Hub & settings for Online/Idle/DND/Invisible status, Activity Sharing, Hide Typing, and Stealth mode. |
 | `Quick reply snippets` | On | Save reusable reply templates and send or insert them from any message's hold menu in one tap. |
 | `Quick text macros & timestamps` | Off | Expand /shrug, /tableflip, /lenny, dynamic /ts Discord timestamps and your own custom chat macros without touching code blocks. |
 | `Quick text transforms` | Off | Transform messages or drafts into mock case, letter spoilers, l33tspeak, uppercase, or code blocks. |
@@ -124,7 +124,7 @@ Total patches: **170** — Discord Android `355.10 - Stable` (`355010`).
 | `Read all button` | Off | A button under Direct Messages that marks servers, DMs or both as read. |
 | `Recent channels & DMs switcher` | On | Tracks your last 20 visited channels, threads, and DMs with a searchable quick-jump list and one-tap Jump to Previous Chat. |
 | `Reduce chat animations` | Off | Disables heavy super reaction burst animations and custom animated typing indicators. |
-| `Remove anything` | Off | Tap a button you never use to remove it, right where it is: turn on removal mode, then tap the red X on the voice message, attach, gift, call, video, search, Quests, Shop or Nitro buttons, the Quests banner, attach menu items, message menu rows and quick reactions, profile menu items, Settings rows and more. Bring them back any time in Bettercord. |
+| `Remove anything` | Off | Tap a button you never use to remove it, right where it is: turn on removal mode, then tap the red X on the voice message, attach, gift, call, video, search, Quests, Shop or Nitro buttons, the Quests banner, attach menu items, message menu rows and quick reactions, profile menu items, Settings rows and more. Bring them back any time in Conduit. |
 | `Reply without pinging` | Off | Replies start with the ping off, so nobody gets pinged unless you turn it on. |
 | `Reveal masked links` | On | Appends the real destination domain next to disguised Markdown links in chat to prevent phishing and rickrolls. |
 | `Reverse image search` | Off | Hold any image, sticker, or profile avatar to search it instantly in Google Lens, SauceNAO, TinEye, IQDB, or Yandex. |
