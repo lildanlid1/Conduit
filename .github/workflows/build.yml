@@ -99,3 +99,27 @@ jobs:
               --title "$VERSION" \
               --notes-file /tmp/notes.md
           fi
+
+  source-zip:
+    name: Package complete Conduit source ZIP
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - name: Create and validate source archive
+        run: |
+          VERSION="$(sed -n 's/^version = //p' gradle.properties | head -n1)"
+          ARCHIVE="Conduit-${VERSION}-source.zip"
+          git archive --format=zip --prefix="Conduit-${VERSION}/" HEAD -o "$ARCHIVE"
+          unzip -t "$ARCHIVE"
+
+      - name: Upload complete source ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Conduit-1.26.0-170-patches-source
+          path: Conduit-1.26.0-source.zip
+          if-no-files-found: error
+          retention-days: 7
