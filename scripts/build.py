@@ -824,7 +824,7 @@ def build():
         f"Version: {VERSION}", "Patcher-Version: 1.15.0",
         "Source: https://github.com/lildanlid1/Conduit",
         "Website: https://github.com/lildanlid1/Conduit",
-        "Author: Conduit", "License: GPL-3.0", "", "",
+        "Author: Conduit (Uploaded via Upload)", "License: GPL-3.0", "", "",
     ])
     bundle = libs / ASSET_NAME
     # Normalize ZIP timestamps, order and modes so identical inputs produce identical bundles.
