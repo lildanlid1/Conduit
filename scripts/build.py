@@ -879,12 +879,12 @@ def sign_bundle_artifact(bundle: Path):
     pub_file = ROOT / "morphe-signing.pub"
     expected_pub = pub_file.read_text(encoding="utf-8").strip() if pub_file.is_file() else None
     priv_key = sign_bundle.resolve_private_key()
-    require_sig = os.environ.get("conduit_REQUIRE_SIGNATURE") == "1"
+    require_sig = os.environ.get("CONDUIT_REQUIRE_SIGNATURE") == "1"
     if priv_key:
         _, fp = sign_bundle.sign_mpp(bundle, priv_key, expected_pub_b64=expected_pub)
         print(f"Signature: MorpheSig1 verified (fingerprint: {fp})", flush=True)
     elif require_sig:
-        raise SystemExit("conduit_REQUIRE_SIGNATURE=1 but no MORPHE_SIGNING_KEY is available")
+        raise SystemExit("CONDUIT_REQUIRE_SIGNATURE=1 but no MORPHE_SIGNING_KEY is available")
     else:
         print("Signature: unsigned (no MORPHE_SIGNING_KEY found)", flush=True)
 
@@ -895,7 +895,7 @@ def generate_patches_markdown():
     patches = plist.get("patches", [])
     version = plist.get("version", VERSION)
     lines = [
-        f"# conduit Patches (`v{version}`)",
+        f" # Conduit Patches (`v{version}`)",
         "",
         f"Total patches: **{len(patches)}** — target app: `com.discord` (Discord Android `355.10`).",
         "",
