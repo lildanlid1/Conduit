@@ -1,8 +1,10 @@
 # Conduit
 
-**170 patches and quality-of-life features for Discord on Android.** Conduit is a Morphe-compatible patch source with local-first customization, privacy controls, messaging tools, server utilities, voice features and appearance options.
+**170 offline-first patches and quality-of-life features for Discord on Android.** Conduit is a Morphe-compatible patch source with local-first customization, privacy controls, messaging tools, server utilities, voice features and appearance options.
 
-[Add Conduit to Morphe](https://morphe.software/add-source?github=lildanlid1/Conduit&name=Conduit) · [All 170 features](PATCHES.md) · [Downloads](https://github.com/lildanlid1/Conduit/releases) · [Changelog](CHANGELOG.md)
+[Add Conduit to Morphe](https://morphe.software/add-source?github=lildanlid1/Conduit&name=Conduit) · [Browse All 170 Patches](PATCHES.md) · [Downloads](https://github.com/lildanlid1/Conduit/releases) · [Changelog](CHANGELOG.md)
+
+![Morphe Patches](https://img.shields.io/badge/Morphe%20Patches-170-5865F2)
 
 ## Supported Discord version
 
@@ -30,6 +32,14 @@ The full registry contains **170 selectable patches**, grouped by category in [P
 - **Core tools:** Conduit Hub, presets, add-ons, Rich Presence Studio, Quest Studio, badge tools, backup/restore and performance controls.
 
 Some features change client-visible state or automate account actions. Review each patch description and its in-app warning before enabling account-risk features. Do not enable a feature whose behavior you do not understand.
+
+## Patch tiers and verification
+
+The current registry includes **All remaining 157 patches** in the safe tier. The other 13 entries are explicitly marked account-risk or client-only in their descriptions. Review each patch's warning before enabling it.
+
+The release validation checks the bundle with Morphe CLI (all 170 patches), verifies DEX linkage, and runs the feature tests. When an original APK is not supplied, the APK ABI check is skipped rather than guessed.
+
+The generated [table of all 170 patches](PATCHES.md) is the source of truth for feature names, descriptions, categories and default states.
 
 ## Build from source
 
