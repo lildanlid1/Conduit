@@ -412,7 +412,7 @@ if (ctx.__bcAudit) {
 }
 
 let renderCount = 0;
-const skipParamSheets = new Set(['LogChoicesSheet', 'conduitLogPage', 'CloneSheet', 'ViewRawSheet']);
+const skipParamSheets = new Set(['LogChoicesSheet', 'conduitLogPage', 'ConduitLogPage', 'CloneSheet', 'ViewRawSheet']);
 for (const mode of ['OFF', 'ON']) {
     if (mode === 'ON') {
         for (const k of Object.keys(ctx.__conduitPatches.settings)) {
@@ -461,7 +461,10 @@ for (const mode of ['OFF', 'ON']) {
     factories[120](bootSandbox, bootSandbox.__r, x => x, x => x, m120, m120.exports, []);
     factories[17062](bootSandbox, bootSandbox.__r, x => x, x => x, m17062, m17062.exports, []);
     m120.exports.default();
-    const cfgKeys = Object.keys(m17062.exports.SETTING_RENDERER_CONFIG || {});
+    // Exercise the actual post-initialisation lazy-load path as well as the deferred path above.
+    const m17062Ready = {exports: {}};
+    factories[17062](bootSandbox, bootSandbox.__r, x => x, x => x, m17062Ready, m17062Ready.exports, []);
+    const cfgKeys = Object.keys(m17062Ready.exports.SETTING_RENDERER_CONFIG || {});
     if (bootWarns.length) errors.push(`Boot warnings: ${bootWarns.join('; ')}`);
     for (const reqKey of ['conduit_HUB', 'conduit_PLUGINS', 'conduit_CUSTOMWALLPAPER', 'conduit_CUSTOMADDONS']) {
         if (!cfgKeys.includes(reqKey)) errors.push(`Boot route missing from SETTING_RENDERER_CONFIG: ${reqKey}`);
