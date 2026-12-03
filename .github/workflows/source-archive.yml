@@ -1,6 +1,8 @@
 name: Package full Conduit source ZIP
 
 on:
+  push:
+    branches: [conduit/170-patches]
   pull_request:
     branches: [main]
   workflow_dispatch:
