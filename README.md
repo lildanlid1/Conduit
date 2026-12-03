@@ -124,4 +124,4 @@ python3 scripts/verify_apk.py <discord.apkm>  # patches & verifies signed APK vi
 Released under **[GPL-3.0](LICENSE)**. Third-party attributions are in **[NOTICE](NOTICE)**.
 
 
-> **Discord compatibility:** Conduit is audited for `355.10 - Stable` (`355010`). Newer 356.x builds are not supported until their fingerprints, runtime contracts and module mappings are ported and tested.
+> **Discord compatibility:** Conduit is audited for `355.10 - Stable` (`355010`). Discord 356.11 - Stable is now listed as the latest release, but Conduit currently supports only the audited 355.10 target. A 356.11 port still needs fingerprint, runtime-contract and module-mapping updates plus testing.

@@ -170,7 +170,7 @@
     if (features.timestampBuilder) selectModules([9004]);
     if (features.customWallpaper) selectModules([577, 578, 579, 1192, 5155, 5177, 5209, 5323, 5324, 10895, 11113, 12004, 13114, 17038, 19068]);
     if (features.customAddons) selectModules([572, 1149, 11113]);
-    const revision = "0.0.10";
+    const revision = "1.26.0";
     // The Discord build these patches are pinned to (DiscordPatches.kt compatibleWith); shown on the About page.
     const DISCORD_VERSION = "355.10";
     // Module 120 owns setUpDefaltReactNativeEnvironment in this exact asset.
