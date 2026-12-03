@@ -1,128 +1,127 @@
-# Conduit Patches
+<div align="center">
 
-Extra features and privacy options for Discord on Android, patched in with **[Morphe](https://morphe.software)**. No tracking, and everything works offline except ReviewDB, Translate messages, Fix link previews and Bring back Tenor GIFs.
+<img src="patches-bundle.svg" alt="Conduit" width="96" height="96" />
 
-[**Add to Morphe**](https://morphe.software/add-source?github=lildanlid1/Cordly&name=Conduit) · [Downloads](https://github.com/lildanlid1/Cordly/releases) · [What's new](CHANGELOG.md) · [Report a problem](https://github.com/lildanlid1/Cordly/issues)
+# Conduit
 
-**Works with:** Discord **351.11 - Stable** (the original APKM).
+**170 offline-first patches, QoL tools, Quest Studio, Rich Presence Studio, Custom Branding, and privacy guards for Discord on Android.**  
+Built for **[Morphe](https://morphe.software)** (Morphe Manager & Morphe CLI) and signed with the repository's configured Ed25519 key.
 
-## Install
+[![Release](https://img.shields.io/github/v/release/Kevz-ozz/Conduit-Patches?style=flat-square&color=6366f1&label=Release)](https://github.com/Kevz-ozz/Conduit-Patches/releases/latest)
+[![Discord Target](https://img.shields.io/badge/Discord-355.10%20Stable-5865F2?style=flat-square&logo=discord&logoColor=white)](https://github.com/Kevz-ozz/Conduit-Patches/releases/latest)
+[![Patches](https://img.shields.io/badge/Morphe%20Patches-170-10b981?style=flat-square)](PATCHES.md)
+[![Build](https://img.shields.io/github/actions/workflow/status/Kevz-ozz/Conduit-Patches/build.yml?branch=main&style=flat-square&label=CI)](https://github.com/Kevz-ozz/Conduit-Patches/actions)
+[![License](https://img.shields.io/github/license/Kevz-ozz/Conduit-Patches?style=flat-square&color=475569)](LICENSE)
 
-1. Install [Morphe Manager](https://github.com/MorpheApp/morphe-manager/releases).
-2. Tap **[Add to Morphe](https://morphe.software/add-source?github=lildanlid1/Cordly&name=Conduit)**, or add `https://github.com/lildanlid1/Cordly` as a source.
-3. Pick the **original** Discord 351.11 APKM, not an already patched one.
-4. Keep the default selection (everything except **Custom branding**), then patch and install.
-5. Open **Discord Settings → Conduit → Features** and turn on what you want. Everything starts off.
+<br/>
 
-You can also import `patches-<version>.mpp` from [Releases](https://github.com/lildanlid1/Cordly/releases) under **Sources → + → Local**.
+<a href="https://morphe.software/add-source?github=Kevz-ozz/Conduit-Patches&name=Conduit">
+  <img src=".github/assets/add-to-morphe.svg" alt="Add to Morphe" height="44" />
+</a>
 
-> The patched app is signed with your key, so you may need to uninstall official Discord first (which deletes its local data), unless you use [Custom branding](#custom-branding). Keep the same signing key so updates install over the top.
+<br/>
 
-## Features
+[**Browse All 170 Patches (`PATCHES.md`)**](PATCHES.md) &nbsp;·&nbsp; [**Download Latest `.mpp`**](https://github.com/Kevz-ozz/Conduit-Patches/releases/latest) &nbsp;·&nbsp; [**Changelog**](CHANGELOG.md) &nbsp;·&nbsp; [**Support on Ko-fi**](https://ko-fi.com/kpatch)
 
-| Group | Feature | What it does |
-| --- | --- | --- |
-| **Messages** | Keep deleted messages | Deleted messages and edit history stay in chat, with a searchable message log |
-| | Bulk delete messages | Select and delete many messages at once, even across chats |
-| | Hide blocked or ignored messages | Removes blocked and ignored message rows (based on RemoveBlockedUsers) |
-| | Message highlights | Custom colors and bar width for replies and mentions |
-| | Translate messages | Translate a whole chat or a single message, automatically or on request |
-| | Double-tap to reply | Double-tap to reply or edit your own message; optional triple-tap to delete |
-| | Load full-quality images | Loads original images instead of compressed copies (based on Uncompressed Discord Images by Knewest and HighResProfileImages by Kawtious) |
-| | Skip delete confirmation | No "Are you sure?" when deleting messages |
-| | Skip pin confirmation | No "Are you sure?" when pinning (based on NoConfirmPin by Skamt) |
-| | Download voice messages | A download button under every voice message (based on VoiceDownload by puv) |
-| | Keep media playing | Audio keeps playing in the background, videos pop out into a small window |
-| | Banners in Do Not Disturb | Silent in-app message banners while on Do Not Disturb |
-| | Always trust links and files | No link or download warnings (based on AlwaysTrust by zt and Trwy) |
-| | Jump to first message | Go straight to the start of a chat |
-| | Favourite any image or video | Save any image or video to your GIF favourites |
-| **Sending** | Send Nitro stickers and emojis as links | Sends Nitro emojis and stickers as image links |
-| | Bring back Tenor GIFs | Tenor GIFs in Discord's GIF picker |
-| | Fix link previews | Working embeds for X, Instagram, TikTok, Reddit and more, with tracking removed |
-| | Send audio as voice messages | Audio files are sent as voice messages |
-| | Send long messages | Messages over the limit are sent in parts |
-| | Hide typing indicator | Others won't see you typing |
-| | Show file sizes when attaching | File sizes in the media picker |
-| | Anonymous file names | Sent files get random names (based on Anonymous File Names by k1ng_op) |
-| | Tap mentions to open profiles | Tap a typed @mention to open that profile (based on ClickableMentions by mwittrien) |
-| | Expand the message bar | A button that makes the message bar taller |
-| | Compress big files | Shrinks photos, videos and audio to fit the upload limit |
-| | Reply without pinging | Replies start with the ping off |
-| | View raw data | See the raw JSON of messages, channels, servers, people and roles |
-| | Edit without "(edited)" | Edits your latest message without the tag by resending it |
-| | Delete without a trace | Blanks a message before deleting it, so loggers keep nothing |
-| | Edit messages on this phone | Change how any message reads, only on your phone |
-| **People** | Pastel name colors | Soft colors for names without a role color |
-| | Show device indicators | Device icons next to names |
-| | Show owner and mod tags | Owner, Admin and Mod tags in chat (based on StaffTag by mwittrien) |
-| | Alert when you're removed | Know when you're unfriended, kicked or banned (based on RemovedConnectionAlerts by iyu46) |
-| | Fix unknown mentions | Shows names instead of @unknown-user |
-| | Copy profile bios | Select and copy profile bios |
-| | Leave group DMs silently | Leave without the "left the group" message (based on SilentLeave by coder.gg) |
-| | Show timeout duration | Shows how long someone is timed out (based on ShowTimeoutDuration by Ven) |
-| | User and server reviews | Reviews from ReviewDB |
-| | User activity notifications | Notices and a log when chosen people change status, type or message |
-| | Account switcher | Switch between up to 50 accounts, with notifications from all of them |
-| | Listen along | Listen along to a friend's Spotify (needs Premium; by maayan080) |
-| | HypeSquad house | Join or leave a HypeSquad house |
-| | Custom idle time | Choose when you go Idle, or never |
-| | Mutual group DMs | Group DMs you share with someone, on their profile |
-| | Platform spoof | Show as desktop, web or console. **Against Discord's rules, may risk your account** |
-| **Servers** | Read all button | Mark everything as read in one tap |
-| | Show hidden channels | Shows channels you can't open, with a lock |
-| | Server info | Live server details from its icon |
-| | Edit servers locally | Your own server names and icons, only on your phone (based on EditServers by mwittrien) |
-| | Clone emojis and stickers | Add any emoji or sticker to your own server (based on ExpressionCloner by Ven) |
-| | Clean channel names | Strips emoji, symbols and fancy fonts from channel names |
-| | Preview servers without joining | Browse servers that allow previews without joining (based on GuildLurk by fshin) |
-| | Pause invites | Pause a server's invites until you resume them (needs Manage Server) |
-| | Fast delete channels | Delete channels without confirmation. **No undo** |
-| **Appearance** | Use your phone's font | Your phone's font everywhere |
-| | Use your phone's emojis | Your phone's emojis, or an imported emoji font |
-| | Remove anything | Hide almost any button or menu row in Discord |
-| | Conduit button on profile bar | A shortcut to Conduit settings |
-| | Unlock app icons | Any app icon without Nitro |
-| | Unlock Nitro themes | Gradient themes without Nitro, only on your phone |
-| | Full-screen chat in landscape | Chat fills the screen sideways |
-| | Material You colors | Colors from your wallpaper or a color you pick |
-| | Custom themes | Revenge and Vendetta themes |
-| | Icon packs | Replace Discord's icons with an icon pack |
-| **Quests** | Complete Quests automatically | Finishes video, Play and timed Activity Quests (not achievement Quests) |
-| | Complete badges automatically | **Risky, experimental.** Earns game-time badges in the background |
-| **Advanced** | Unlock Discord experiments | Dev Tools and Experiments in Settings (based on Experiments by maisy) |
-| | Keep Bluetooth audio clear in calls | Keeps headphones in music quality during calls |
-| | Voice channel options | Join volume, audio output, join chimes and a goodbye sound |
-| | Fake deafen | Look deafened while still hearing the call (by maayan080) |
+</div>
 
-Conduit settings also have **Language** (30 languages), **Backup and restore**, and **About** with debug logs and a crash screen.
+---
 
-### Custom branding
+## Quick Install
 
-Select **Custom branding** in Morphe to install Conduit next to Discord. Options: **App name**, **Package name** (`com.discord.venus` by default), **Icon color** and **Icon picture**. The copy is a separate app with its own sign-in and settings; keep the same package name so updates install over the top.
+1. Install **[Morphe Manager](https://github.com/MorpheApp/morphe-manager/releases)** on your Android phone.
+2. Add Conduit as a patch source (pick any option):
+   - **1-Tap Button (Morphe Manager 2.9+):** Tap the **Add to Morphe** button above on your phone.
+   - **Manual Remote Source:** Open **Sources → + → Remote** and paste:
+     ```text
+     https://github.com/Kevz-ozz/Conduit-Patches
+     ```
+   - **Local `.mpp` File:** Grab `patches-1.26.0.mpp` from [Releases](https://github.com/Kevz-ozz/Conduit-Patches/releases/latest) and pick it under **Sources → + → Local**.
+3. Pick the unmodified **Discord `355.10 - Stable`** (`355010`) `.apkm` from APKMirror in Morphe Manager.
+4. *(Optional)* Enable **Custom branding** to install Conduit side-by-side next to stock Discord as `com.discord.conduit` with your own name, icon, fit mode, and notification color.
+5. Patch, install, and open **Discord Settings → Conduit → Conduit Hub** to turn on what you want. Every feature starts **off** by default.
 
-### Privacy options
+> **Bundle Signature (`MorpheSig1`):** Official releases are signed with Ed25519 (public key in [`morphe-signing.pub`](morphe-signing.pub), fingerprint `012b d0c1 2686 9d44`).  
+> **Keystore Note:** Patched APKs are signed with your own Morphe keystore. Installing directly over `com.discord` requires uninstalling stock Discord first unless you enable **Custom branding**.
 
-Selected by default in Morphe; nothing to turn on. Patch again to change them.
+---
 
-| Option | What it stops |
-| --- | --- |
-| **Disable analytics** | Discord's usage tracking |
-| **Disable crash reporting** | Crash reports sent to Sentry |
-| **Disable telemetry and touch logging** | Performance tracking and tap logging |
-| **Disable advertising identifiers** | Reading your Google advertising ID |
-| **Disable install attribution** | AppsFlyer install tracking |
+## Risk Levels & Transparency
 
-## For developers
+Every feature starts **disabled** until you turn it on inside Discord. Patches are grouped into three explicit tiers across Morphe patch descriptions, in-app settings cards, and Patch Health:
+
+| Tier | What It Means | Patches |
+| :--- | :--- | :--- |
+| **Safe** | Local UI, QoL, appearance, voice comfort, or privacy guards that do not spoof Discord state or automate API calls. | All remaining 157 patches (composer counter, persistent drafts, Theme Gallery, Custom Wallpapers, Custom Add-ons, quiet hours, chat export, local nicknames, user timezones, reminders, timestamp builder, etc.) |
+| **Client-Only** | Unlocks client UI controls locally or uses a local fallback; Discord's servers may still enforce Nitro/entitlement limits. | `Unlock 1080p/60fps streaming`, `Unlock soundboard sounds`, `Unlock Spotify free features`, `Unlock Nitro themes`, `Unlock app icons`, `Send Nitro stickers and emojis as links`, `Force Krisp fullband noise cancellation` |
+| **Account Risk** | Spoofs client/gateway state, automates heartbeats, creates rapid extra API calls, or permanently deletes channels without confirmation. Requires an in-app confirmation before turning on. | `Complete badges automatically`, `Complete Quests automatically`, `Platform spoof`, `Delete without a trace`, `Edit without "(edited)"`, `Fast delete channels` |
+
+> **Translations:** Conduit ships 29 non-English language packs alongside English. Non-English strings are machine-translated; fixes via PR or issues are welcome.
+
+---
+
+## Highlights
+
+| Area | What's Included |
+| :--- | :--- |
+| **Conduit Hub & Presets** | Collapsible **Features & Patches** browser with 1-tap category filters & typo-tolerant search, **Presets & Quick Setup** (9 built-in profiles, preview, undo & custom presets), and live **Patch Health & Self-Test**. |
+| **Achievements & Social** | **Discord Achievements v2** (43 Bronze–Platinum trophies across 6 categories, secret milestones, daily streaks, per-account progress, share cards & offline `bc1:` **Friend Compare**). |
+| **Rich Presence Studio** | Custom Playing / Streaming / Listening / Watching / Competing statuses with external image URLs, 2 clickable buttons, party size, timers, saved profiles & Activity Sharing checks. |
+| **Custom Branding & AMOLED** | **APK-level:** Custom app name, side-by-side package (`com.discord.conduit`), 16 icon colors, custom PNG/JPG/WebP icons & notification color.<br/>**In-app:** Built-in **Pitch-black AMOLED**, Custom Themes, Material You, Icon Packs & live branding. |
+| **Daily QoL & Voice** | **Word filter**, **Unread & mentions inbox**, **Quick replies**, **Invite preview**, **Animation speed & smoothness**, Keep deleted messages, Persistent drafts, Quiet hours, Share as quote, Voice volume boost (up to 500%), Keep screen awake, Auto-mute new servers, Recent channels, Translate (`/tr`) & Android 14–17 screenshare fixes. |
+| **Safety & Diagnostics** | **Offline-first** (only ReviewDB, Translate, Fix link previews & Tenor GIFs use external APIs when enabled). Includes Crash-Loop Safe Mode (native + JS), per-hook & Flux circuit breakers, JSON backups & crash viewer. |
+
+---
+
+## What's Tested vs Manual-Only
+
+| Verification Layer | What Is Checked Automatically |
+| :--- | :--- |
+| **Bytecode & Contract Audit** | `scripts/hbc/signature_audit.py` verifies all 147 runtime contract targets (351 module/export pairs) and 29 critical deep symbols directly against the stock Discord `355.10` HBC98 bundle. |
+| **Static & UI Render Audit** | `scripts/hbc/runtime_audit.cjs --built` checks AST scope, Rules of Hooks, Hermes HBC98 compilation, and renders every Conduit settings screen cleanly in Node. |
+| **APK Patch & Linkage Audit** | `scripts/verify_apk.py` patches the unmodified Discord `355.10` `.apkm` with Morphe CLI (all 170 patches), verifies DEX linkage (`check_mpp_dex_linkage`), `VerifyApkKt`, and `MorpheSig1` Ed25519 signature. |
+| **Live Device Smoke Test** | `scripts/device_probe.py` installs and cold-boots the patched `com.discord.conduit` APK on Android over ADB and checks for clean launch with 0 JS/native crashes in `logcat`. Interactive user-only actions (live voice calls, real DM sends, screenshare capture prompts, Quest/Badge heartbeats) are marked manual-only and are not faked. |
+
+---
+
+## Privacy Patches *(On by Default)*
+
+| Patch | What It Stops |
+| :--- | :--- |
+| **Disable analytics** | Discord usage and event tracking |
+| **Disable crash reporting** | Sentry crash uploads and breadcrumbs |
+| **Disable telemetry and touch logging** | Frame jank telemetry, TTI markers, and tap logging |
+| **Disable advertising identifiers** | Reading your Android Google Advertising ID |
+| **Disable install attribution** | AppsFlyer install and session tracking |
+
+See **[PATCHES.md](PATCHES.md)** for the complete auto-generated table of all 170 patches with risk tiers and descriptions.
+
+---
+
+## Building From Source
+
+Requires **Python 3.10+**, **Java 21**, and **Node.js 20+**.
 
 ```bash
-python3 scripts/build.py    # builds and tests patches/build/libs/*.mpp
+python3 scripts/sign_bundle.py --self-test    # verifies MorpheSig1 against Morphe's official Ed25519 vector
+python3 scripts/build.py                      # builds & signs patches/build/libs/patches-1.26.0.mpp + PATCHES.md
+python3 scripts/build.py --check-metadata     # validates patches-bundle.json, public_key & Morphe DEX linkage
+python3 scripts/release_notes.py --check      # validates CHANGELOG.md format for Morphe Manager
+python3 scripts/hbc/signature_audit.py        # audits all runtime module/export contracts against Discord 355.10 HBC98
+node scripts/hbc/runtime_audit.cjs --built    # AST scope, dead-code, Rules-of-Hooks & full UI render audit
+python3 scripts/verify_apk.py <discord.apkm>  # patches & verifies signed APK via Morphe CLI + VerifyApkKt
 ```
+
+---
+
+## Credits
+
+* **Discord Achievements** (`achievements`) is inspired by **`ilickft`**'s community Achievements plugin.
+* Third-party attributions are listed in **[NOTICE](NOTICE)**.
 
 ## License
 
-[GPL-3.0](LICENSE). Notices are in [NOTICE](NOTICE).
+Released under **[GPL-3.0](LICENSE)**. Third-party attributions are in **[NOTICE](NOTICE)**.
 
-## Conduit additions
 
-[![Add Conduit to Morphe](.github/assets/add-to-morphe.svg)](https://morphe.software/add-source?github=lildanlid1/Cordly)
+> **Discord compatibility:** Conduit is audited for `355.10 - Stable` (`355010`). Discord 356.11 - Stable is now listed as the latest release, but Conduit currently supports only the audited 355.10 target. A 356.11 port still needs fingerprint, runtime-contract and module-mapping updates plus testing.

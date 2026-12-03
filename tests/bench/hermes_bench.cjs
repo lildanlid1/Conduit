@@ -104,7 +104,7 @@ async function startup() {
     const features = option("--features", "{picker:true,voice:true,noDelete:true,freeNitro:true,hiddenChannels:true," +
         "platformIndicators:true,quests:true,customThemes:true,translate:true,userNotif:true,messageHighlight:true}");
     const samples = +option("--samples", 120);
-    const current = path.join(ROOT, "patches/src/main/resources/venus/bootstrap.js");
+    const current = path.join(ROOT, "patches/src/main/resources/conduit/bootstrap.js");
     const old = process.argv[3] && !process.argv[3].startsWith("--") ? path.resolve(process.argv[3]) : null;
     const variants = old ? [["old", old], ["new", current]] : [["current", current]];
     let source = "";
@@ -115,7 +115,7 @@ var ids = []; for (var i = 0; i < 17700; i++) ids.push(i * 7 % 18000);
 function factory() {}
 for (var s = 0; s < ${samples}; s++) for (var k = 0; k < V.length; k++) {
     var v = V[(s + k) % V.length];
-    delete globalThis.__venusPatches; delete globalThis.__d;
+    delete globalThis.__conduitPatches; delete globalThis.__d;
     var t0 = Date.now(); (0, eval)(v.src); var t1 = Date.now();
     globalThis.__d = function (f, id, deps) {};
     var d = globalThis.__d; for (var i = 0; i < ids.length; i++) d(factory, ids[i], null);

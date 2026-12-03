@@ -15,7 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
 def supported_code():
-    source = (ROOT / "patches/src/main/kotlin/app/venus/patches/DiscordPatches.kt").read_text()
+    source = (ROOT / "patches/src/main/kotlin/app/conduit/patches/DiscordPatches.kt").read_text()
     match = re.search(r"versionCode\s*=\s*(\d+)", source)
     return match.group(1) if match else None
 

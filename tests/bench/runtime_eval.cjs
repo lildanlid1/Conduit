@@ -8,7 +8,7 @@ const load = file => fs.readFileSync(file, "utf8").replace("/*__FEATURES__*/", f
 const out = path.resolve(__dirname, "../../work/bench/runtime_eval.js");
 fs.mkdirSync(path.dirname(out), {recursive: true});
 fs.writeFileSync(out, `var OLD = ${JSON.stringify(load(oldFile))};\nvar NEW = ${JSON.stringify(load(newFile))};
-function fresh() { delete globalThis.__venusPatches; delete globalThis.__d; }
+function fresh() { delete globalThis.__conduitPatches; delete globalThis.__d; }
 bench("old runtime eval", function () { fresh(); (0, eval)(OLD); });
 bench("new runtime eval", function () { fresh(); (0, eval)(NEW); });
 `);

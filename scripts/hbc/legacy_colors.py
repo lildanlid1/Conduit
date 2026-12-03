@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Regenerates LEGACY_TOKEN_RAWS in bootstrap.js: for every semantic color token that has moved off the legacy palettes
 (PRIMARY_*, PLUM_*, BRAND_*, WHITE, BLACK) onto Discord's newer ones (NEUTRAL_*, OPACITY_*, BLURPLE_*), the legacy raw
-colors it read in each theme slot in earlier Discord versions, newest first. Custom themes use it so a Revenge /
+colors it read in each theme slot in earlier Discord versions, newest first. Custom themes use it so a community /
 Vendetta theme that recolors PRIMARY_600 or PLUM_18 recolors exactly the tokens those raws used to color.
 
     python3 scripts/hbc/legacy_colors.py        # needs work/discord_colors.json (scripts/hbc/color_tables.py)
@@ -12,13 +12,13 @@ import json, os, re, sys, urllib.request
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 CACHE = os.path.join(ROOT, "work/themelings")
-BOOTSTRAP = os.path.join(ROOT, "patches/src/main/resources/venus/bootstrap.js")
+BOOTSTRAP = os.path.join(ROOT, "patches/src/main/resources/conduit/bootstrap.js")
 SLOTS = ("dark", "light", "darker", "midnight")  # THEME_SLOTS order in bootstrap.js
 LEGACY = re.compile(r"^(PRIMARY|PLUM|BRAND)_\d+$|^(WHITE|BLACK)$")
 
 
 def get(url, token=None):
-    req = urllib.request.Request(url, headers={"User-Agent": "venus-legacy-colors"})
+    req = urllib.request.Request(url, headers={"User-Agent": "conduit-legacy-colors"})
     if token: req.add_header("Authorization", "Bearer " + token)
     with urllib.request.urlopen(req, timeout=60) as r: return r.read()
 
