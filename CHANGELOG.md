@@ -89,7 +89,7 @@
 * **Discord - Conduit settings:** Keep the Android launcher name, icon and package as Discord, without a Custom branding patch
 * **Discord - Media browser:** Reuse the emoji selector for stickers and protect exports with archive size limits
 
-## [1.21.0](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.20.0...v1.21.0) (2026-10-31)
+## [1.21.0](https://github.com/lildanlid1/Conduit/compare/v1.20.0...v1.21.0) (2026-10-31)
 
 ### ✨ New Features
 
@@ -100,7 +100,7 @@
 
 * **Discord - Conduit settings:** Rebrand settings and the optional companion app as Conduit
 
-## [1.20.0](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.19.0...v1.20.0) (2026-10-30)
+## [1.20.0](https://github.com/lildanlid1/Conduit/compare/v1.19.0...v1.20.0) (2026-10-30)
 
 ### ✨ New Features
 
@@ -143,7 +143,7 @@
 
 * **Discord - Show hidden channels:** Locked channels are worked out several times faster, and the channel list skips work when nothing changed
 
-## [1.19.0](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.18.0...v1.19.0) (2026-10-26)
+## [1.19.0](https://github.com/lildanlid1/Conduit/compare/v1.18.0...v1.19.0) (2026-10-26)
 
 ### ✨ New Features
 
@@ -187,7 +187,7 @@
 * **Discord - Custom themes:** More colors from themes made for newer Discord versions now apply
 * **Discord - Fix link previews:** Also remove share tracking from Tumblr, YouTube, Spotify, Twitch, Pinterest and DeviantArt links
 
-## [1.18.0](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.17.0...v1.18.0) (2026-10-24)
+## [1.18.0](https://github.com/lildanlid1/Conduit/compare/v1.17.0...v1.18.0) (2026-10-24)
 
 ### 🚀 Updated App Support
 
@@ -224,7 +224,7 @@
 * **Discord - Translate messages:** Skip rows nobody asked to translate before any other work, 1.44x faster per chat row
 * **Discord:** Discord starts faster: the startup bytecode prelude builds the Conduit runtime in blocks instead of one oversized array, and the runtime is 28% smaller, and the code features only need later is no longer read at launch at all, making a cold boot about 1.2x faster than 1.17.0. Each feature's code is now set up the first time that feature runs, so getting Discord's screens ready after launch takes less work
 
-## [1.17.0](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.16.1...v1.17.0) (2026-10-20)
+## [1.17.0](https://github.com/lildanlid1/Conduit/compare/v1.16.1...v1.17.0) (2026-10-20)
 
 ### ✨ New Features
 
@@ -242,7 +242,7 @@
 * **Discord - Fix unknown mentions:** Check loaded messages for mentions with less work, 1.3x faster
 * **Discord - Show device indicators:** Read the current user once per presence update instead of once per indicator
 
-## [1.16.1](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.16.0...v1.16.1) (2026-10-19)
+## [1.16.1](https://github.com/lildanlid1/Conduit/compare/v1.16.0...v1.16.1) (2026-10-19)
 
 ### 🐛 Bug Fixes
 
@@ -269,7 +269,7 @@
 * **Discord - User activity notifications:** Check watched-user membership before running ID validation or store lookups, speeding up gateway event checks by 7.8x
 * **Discord - Complete Quests automatically:** Avoid duplicate task lookups, eager application checks and repeated expiry date parsing when scanning Quests
 
-## [1.16.0](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.15.0...v1.16.0) (2026-10-18)
+## [1.16.0](https://github.com/lildanlid1/Conduit/compare/v1.15.0...v1.16.0) (2026-10-18)
 
 ### 🚀 Updated App Support
 
@@ -301,7 +301,7 @@
 
 * **Discord - Custom themes:** Switching themes or turning them off is more than three times faster
 
-## [1.15.0](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.14.0...v1.15.0) (2026-10-17)
+## [1.15.0](https://github.com/lildanlid1/Conduit/compare/v1.14.0...v1.15.0) (2026-10-17)
 
 ### ✨ New Features
 
@@ -312,7 +312,7 @@
 * **Discord - Conduit settings:** Hand-review and refine all 30 translated settings languages for more natural, idiomatic wording
 * **Discord - Conduit settings:** Tons of UI changes to the previews, which now look and work like the real Discord screens they change
 
-## [1.14.0](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.13.0...v1.14.0) (2026-10-17)
+## [1.14.0](https://github.com/lildanlid1/Conduit/compare/v1.13.0...v1.14.0) (2026-10-17)
 
 ### ✨ New Features
 
@@ -330,7 +330,7 @@
 
 * **Discord - Conduit settings:** Tons of UI changes, including animations, a designed About page, watchable previews with Try it, and a Quest progress bar
 
-## [1.13.0](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.12.0...v1.13.0) (2026-10-16)
+## [1.13.0](https://github.com/lildanlid1/Conduit/compare/v1.12.0...v1.13.0) (2026-10-16)
 
 ### ✨ New Features
 
@@ -360,7 +360,7 @@
 * **Discord - Pastel name colors:** Skip copying a message on every scroll frame when its colors didn't change
 * **Discord - Send audio as voice messages:** Convert audio with less memory and without waiting between decoder steps
 
-## [1.12.0](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.11.0...v1.12.0) (2026-10-14)
+## [1.12.0](https://github.com/lildanlid1/Conduit/compare/v1.11.0...v1.12.0) (2026-10-14)
 
 ### ✨ New Features
 
@@ -392,7 +392,7 @@
 * **Discord - Use your phone's font:** Skip parsing the settings JSON on startup when the font switch is off
 * **Discord - Use your phone's emojis:** Skip parsing the settings JSON on startup when the emoji switch is off
 
-## [1.11.0](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.10.0...v1.11.0) (2026-10-13)
+## [1.11.0](https://github.com/lildanlid1/Conduit/compare/v1.10.0...v1.11.0) (2026-10-13)
 
 ### ✨ New Features
 
@@ -409,7 +409,7 @@
 
 * **Discord - Translate messages:** "Translated from" names the language in the settings language
 
-## [1.10.0](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.9.0...v1.10.0) (2026-10-13)
+## [1.10.0](https://github.com/lildanlid1/Conduit/compare/v1.9.0...v1.10.0) (2026-10-13)
 
 ### ✨ New Features
 
@@ -425,7 +425,7 @@
 * **Discord - Pastel name colors:** Webhooks always get their color from their name
 * **Discord - User and server reviews:** The send button always uses the profile's colors
 
-## [1.9.0](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.8.0...v1.9.0) (2026-10-13)
+## [1.9.0](https://github.com/lildanlid1/Conduit/compare/v1.8.0...v1.9.0) (2026-10-13)
 
 ### ✨ New Features
 
@@ -447,7 +447,7 @@
 
 * **Discord - Conduit settings:** Every feature starts off, so nothing changes until you turn it on
 
-## [1.8.0](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.7.0...v1.8.0) (2026-10-12)
+## [1.8.0](https://github.com/lildanlid1/Conduit/compare/v1.7.0...v1.8.0) (2026-10-12)
 
 ### ✨ New Features
 
@@ -493,7 +493,7 @@
 * **Discord - File size on picker:** Size badges share one style instead of making new ones per tile
 * **Discord - Force system font:** Threads meeting a new font family share one cache slot
 
-## [1.7.0](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.6.0...v1.7.0) (2026-10-11)
+## [1.7.0](https://github.com/lildanlid1/Conduit/compare/v1.6.0...v1.7.0) (2026-10-11)
 
 ### ✨ New Features
 
@@ -509,7 +509,7 @@
 
 * **Discord - Conduit settings:** Clearer descriptions for every setting, including NoDelete, Pastelize and Message tap gestures
 
-## [1.6.0](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.5.0...v1.6.0) (2026-10-11)
+## [1.6.0](https://github.com/lildanlid1/Conduit/compare/v1.5.0...v1.6.0) (2026-10-11)
 
 ### ✨ New Features
 
@@ -530,7 +530,7 @@
 * **Discord - NoDelete:** Chats with kept messages do fewer checks per message
 * **Discord - Hidden Channels:** Do less work while turned off
 
-## [1.5.0](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.4.4...v1.5.0) (2026-10-11)
+## [1.5.0](https://github.com/lildanlid1/Conduit/compare/v1.4.4...v1.5.0) (2026-10-11)
 
 ### ✨ New Features
 
@@ -544,7 +544,7 @@
 * **Discord - Conduit settings:** Tons of UI changes: Plugins is now Settings, in groups, with plain switch names and arrows for more options
 * **Discord - Quest Completer:** Starts off until you turn on Complete Quests automatically
 
-## [1.4.4](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.4.3...v1.4.4) (2026-10-10)
+## [1.4.4](https://github.com/lildanlid1/Conduit/compare/v1.4.3...v1.4.4) (2026-10-10)
 
 ### 🐛 Bug Fixes
 
@@ -559,7 +559,7 @@
 * **Discord - NoDelete:** Opening Discord no longer rewrites saved deleted messages
 * **Discord - Quest Completer:** The settings page no longer redraws every 5 seconds
 
-## [1.4.3](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.4.2...v1.4.3) (2026-10-09)
+## [1.4.3](https://github.com/lildanlid1/Conduit/compare/v1.4.2...v1.4.3) (2026-10-09)
 
 ### 🐛 Bug Fixes
 
@@ -570,20 +570,20 @@
 
 * **Discord - Quest Completer:** Play time is reported once a minute, the way Discord for Windows does
 
-## [1.4.2](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.4.1...v1.4.2) (2026-10-09)
+## [1.4.2](https://github.com/lildanlid1/Conduit/compare/v1.4.1...v1.4.2) (2026-10-09)
 
 ### ✨ New Features
 
 * **Discord - Quest Completer:** Complete Play Quests without installing or starting the game
 * **Discord - Quest Completer:** Add a Play Quests switch
 
-## [1.4.1](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.4.0...v1.4.1) (2026-10-09)
+## [1.4.1](https://github.com/lildanlid1/Conduit/compare/v1.4.0...v1.4.1) (2026-10-09)
 
 ### ✨ New Features
 
 * **Discord:** Add `Quest Completer` patch, which accepts and completes video and Activity Quests in the background
 
-## [1.4.0](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.3.9...v1.4.0) (2026-10-09)
+## [1.4.0](https://github.com/lildanlid1/Conduit/compare/v1.3.9...v1.4.0) (2026-10-09)
 
 ### 🐛 Bug Fixes
 
@@ -601,7 +601,7 @@
 * **Discord - NoDelete:** Smoother chats with NoDelete or Pastelize on
 * **Discord - Hidden Channels:** Opening a server does less work
 
-## [1.3.9](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.3.8...v1.3.9) (2026-10-09)
+## [1.3.9](https://github.com/lildanlid1/Conduit/compare/v1.3.8...v1.3.9) (2026-10-09)
 
 ### 🔧 Improvements
 
@@ -609,7 +609,7 @@
 * **Discord - PlatformIndicators:** New device icons
 * **Discord:** Remove the size cap on Conduit's built-in code
 
-## [1.3.8](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.3.7...v1.3.8) (2026-10-09)
+## [1.3.8](https://github.com/lildanlid1/Conduit/compare/v1.3.7...v1.3.8) (2026-10-09)
 
 ### 🐛 Bug Fixes
 
@@ -623,7 +623,7 @@
 * **Discord - PlatformIndicators:** Less work when people come online, type or change status
 * **Discord - NoDelete:** Less work when messages are deleted
 
-## [1.3.7](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.3.6...v1.3.7) (2026-10-08)
+## [1.3.7](https://github.com/lildanlid1/Conduit/compare/v1.3.6...v1.3.7) (2026-10-08)
 
 ### 🚀 Updated App Support
 
@@ -639,7 +639,7 @@
 
 * **Discord - PlatformIndicators:** Icons only update when that person's status changes
 
-## [1.3.6](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.3.5...v1.3.6) (2026-10-08)
+## [1.3.6](https://github.com/lildanlid1/Conduit/compare/v1.3.5...v1.3.6) (2026-10-08)
 
 ### ✨ New Features
 
@@ -649,7 +649,7 @@
 
 * **Discord - Pastelize:** Fixed Color message text turning messages solid blue and printing literal "usernameOnClick" text in chat
 
-## [1.3.5](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.3.4...v1.3.5) (2026-10-08)
+## [1.3.5](https://github.com/lildanlid1/Conduit/compare/v1.3.4...v1.3.5) (2026-10-08)
 
 ### 🐛 Bug Fixes
 
@@ -666,7 +666,7 @@
 * **Discord - NoDelete:** Less background work with saving off
 * **Discord:** Patching is faster
 
-## [1.3.4](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.3.3...v1.3.4) (2026-10-07)
+## [1.3.4](https://github.com/lildanlid1/Conduit/compare/v1.3.3...v1.3.4) (2026-10-07)
 
 ### 🐛 Bug Fixes
 
@@ -677,7 +677,7 @@
 * **Discord - Pastelize:** Name colors are reused instead of worked out for every message
 * **Discord:** Patching uses less memory
 
-## [1.3.3](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.3.2...v1.3.3) (2026-10-07)
+## [1.3.3](https://github.com/lildanlid1/Conduit/compare/v1.3.2...v1.3.3) (2026-10-07)
 
 ### ✨ New Features
 
@@ -688,19 +688,19 @@
 
 * **Discord - Custom voice messages:** Fixed audio files failing to convert into voice messages with "Audio format changed during decoding" when the decoder adjusted its output format
 
-## [1.3.2](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.3.1...v1.3.2) (2026-10-06)
+## [1.3.2](https://github.com/lildanlid1/Conduit/compare/v1.3.1...v1.3.2) (2026-10-06)
 
 ### ✨ New Features
 
 * **Discord - ReviewDB:** Open server reviews inside the server menu
 
-## [1.3.1](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.3.0...v1.3.1) (2026-10-06)
+## [1.3.1](https://github.com/lildanlid1/Conduit/compare/v1.3.0...v1.3.1) (2026-10-06)
 
 ### 🐛 Bug Fixes
 
 * **Discord - PlatformIndicators:** Fixed React crashing with "Rendered fewer hooks than expected" when switching between chats
 
-## [1.3.0](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.2.9...v1.3.0) (2026-10-05)
+## [1.3.0](https://github.com/lildanlid1/Conduit/compare/v1.2.9...v1.3.0) (2026-10-05)
 
 ### ✨ New Features
 
@@ -710,7 +710,7 @@
 
 * **Discord - NoDelete:** Fixed the red outline on deleted messages only appearing after leaving and reopening the chat
 
-## [1.2.9](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.2.8...v1.2.9) (2026-10-05)
+## [1.2.9](https://github.com/lildanlid1/Conduit/compare/v1.2.8...v1.2.9) (2026-10-05)
 
 ### ✨ New Features
 
@@ -721,7 +721,7 @@
 * **Discord - NoDelete:** Fixed your own deleted messages disappearing instead of being kept in chat
 * **Discord - ReviewDB:** Fixed tapping Reviews in the server menu not opening the server's reviews sheet
 
-## [1.2.8](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.2.7...v1.2.8) (2026-10-05)
+## [1.2.8](https://github.com/lildanlid1/Conduit/compare/v1.2.7...v1.2.8) (2026-10-05)
 
 ### ✨ New Features
 
@@ -731,26 +731,26 @@
 
 * **Discord:** Fixed a cached over-the-air Discord bundle update bypassing all Conduit patches and privacy options
 
-## [1.2.7](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.2.6...v1.2.7) (2026-10-05)
+## [1.2.7](https://github.com/lildanlid1/Conduit/compare/v1.2.6...v1.2.7) (2026-10-05)
 
 ### ✨ New Features
 
 * **Discord:** Add `Disable analytics`, `Disable crash reporting`, `Disable telemetry and touch logging` and `Disable install attribution` patches
 
-## [1.2.6](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.2.5...v1.2.6) (2026-10-05)
+## [1.2.6](https://github.com/lildanlid1/Conduit/compare/v1.2.5...v1.2.6) (2026-10-05)
 
 ### 🐛 Bug Fixes
 
 * **Discord - ReviewDB:** Fixed OAuth sign-in discarding the authorization token because Discord dismissed the modal before invoking the callback
 * **Discord - NoDelete:** Fixed kept deleted messages appearing out of chronological order in chat
 
-## [1.2.5](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.2.4...v1.2.5) (2026-10-05)
+## [1.2.5](https://github.com/lildanlid1/Conduit/compare/v1.2.4...v1.2.5) (2026-10-05)
 
 ### 🔧 Improvements
 
 * **Discord - ReviewDB:** Use Discord's own look, and ask before deleting or reporting
 
-## [1.2.4](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.2.3...v1.2.4) (2026-10-05)
+## [1.2.4](https://github.com/lildanlid1/Conduit/compare/v1.2.3...v1.2.4) (2026-10-05)
 
 ### ✨ New Features
 
@@ -760,49 +760,49 @@
 
 * **Discord - Hidden Channels:** Fixed tapping a locked channel opening two info popups one after another
 
-## [1.2.3](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.2.2...v1.2.3) (2026-10-04)
+## [1.2.3](https://github.com/lildanlid1/Conduit/compare/v1.2.2...v1.2.3) (2026-10-04)
 
 ### 🐛 Bug Fixes
 
 * **Discord - Hidden Channels:** Fixed locked channels showing placeholder text instead of their real channel names when Discord redacted the store
 
-## [1.2.2](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.2.1...v1.2.2) (2026-10-04)
+## [1.2.2](https://github.com/lildanlid1/Conduit/compare/v1.2.1...v1.2.2) (2026-10-04)
 
 ### 🐛 Bug Fixes
 
 * **Discord:** Fixed ReviewDB, Hidden Channels, PlatformIndicators and NoDelete missing UI elements and behavior from the original plugins
 
-## [1.2.1](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.2.0...v1.2.1) (2026-10-04)
+## [1.2.1](https://github.com/lildanlid1/Conduit/compare/v1.2.0...v1.2.1) (2026-10-04)
 
 ### 🐛 Bug Fixes
 
 * **Discord:** Fixed Pastelize, ReviewDB, Hidden Channels, PlatformIndicators and NoDelete failing to activate on startup
 
-## [1.2.0](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.1.1...v1.2.0) (2026-10-04)
+## [1.2.0](https://github.com/lildanlid1/Conduit/compare/v1.1.1...v1.2.0) (2026-10-04)
 
 ### ✨ New Features
 
 * **Discord:** Add `Pastelize`, `PlatformIndicators` and `ReviewDB` patches
 
-## [1.1.1](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.1.0...v1.1.1) (2026-10-04)
+## [1.1.1](https://github.com/lildanlid1/Conduit/compare/v1.1.0...v1.1.1) (2026-10-04)
 
 ### ⚡ Performance Improvements
 
 * **Discord - Custom voice messages:** Faster conversion
 
-## [1.1.0](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.0.0...v1.1.0) (2026-10-04)
+## [1.1.0](https://github.com/lildanlid1/Conduit/compare/v1.0.0...v1.1.0) (2026-10-04)
 
 ### ✨ New Features
 
 * **Discord:** Add `No typing`, `QuickDelete`, `NoDelete`, `JumpToTop` and `Hidden Channels` patches
 
-## [1.0.0](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.0.0-dev.3...v1.0.0) (2026-10-04)
+## [1.0.0](https://github.com/lildanlid1/Conduit/compare/v1.0.0-dev.3...v1.0.0) (2026-10-04)
 
 ### ✨ New Features
 
 * **Discord:** Add `Conduit settings`, `CopyBios`, `Dashless`, `FavouriteAnything` and `FreeNitro` patches
 
-## [1.0.0-dev.3](https://github.com/ConduitIsJaded/Conduit-Patches/compare/v1.0.0-dev.1...v1.0.0-dev.3) (2026-10-03)
+## [1.0.0-dev.3](https://github.com/lildanlid1/Conduit/compare/v1.0.NaN.3...v1.0.0-dev.3) (2026-10-03)
 
 ### 🐛 Bug Fixes
 
