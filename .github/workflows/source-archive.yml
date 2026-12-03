@@ -1,0 +1,32 @@
+name: Package full Conduit source ZIP
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-zip:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Conduit source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Create complete source archive
+        run: |
+          VERSION="$(sed -n 's/^version = //p' gradle.properties | head -n1)"
+          git archive --format=zip --prefix="Conduit-${VERSION}/" HEAD -o "Conduit-${VERSION}-source.zip"
+          unzip -t "Conduit-${VERSION}-source.zip"
+
+      - name: Upload ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: Conduit-1.26.0-170-patches-source
+          path: Conduit-1.26.0-source.zip
+          if-no-files-found: error
+          retention-days: 7
