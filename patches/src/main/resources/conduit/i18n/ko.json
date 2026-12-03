@@ -3237,6 +3237,10 @@
     "Show a custom background wallpaper behind chats, DMs, or all of Discord.": "Show a custom background wallpaper behind chats, DMs, or all of Discord.",
     "Version info, debug logging, crash screen, and links.": "Version info, debug logging, crash screen, and links.",
     "Wallpaper engine": "Wallpaper engine",
-    "Wallpapers": "Wallpapers"
+    "Wallpapers": "Wallpapers",
+    "Browse themes": "테마 둘러보기",
+    "Client-side achievements concept adapted from ilickft's earlier community achievements concept.": "ilickft의 이전 커뮤니티 업적 콘셉트를 바탕으로 한 클라이언트 측 업적 기능입니다.",
+    "Conduit": "Conduit",
+    "Install compatible third-party JSON color themes from a link.": "링크를 통해 호환되는 타사 JSON 색상 테마를 설치하세요."
   }
 }

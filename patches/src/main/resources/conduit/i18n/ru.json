@@ -3237,6 +3237,10 @@
     "Show a custom background wallpaper behind chats, DMs, or all of Discord.": "Show a custom background wallpaper behind chats, DMs, or all of Discord.",
     "Version info, debug logging, crash screen, and links.": "Version info, debug logging, crash screen, and links.",
     "Wallpaper engine": "Wallpaper engine",
-    "Wallpapers": "Wallpapers"
+    "Wallpapers": "Wallpapers",
+    "Browse themes": "Просмотр тем",
+    "Client-side achievements concept adapted from ilickft's earlier community achievements concept.": "Концепция достижений на стороне клиента, основанная на более ранней концепции достижений сообщества от ilickft.",
+    "Conduit": "Conduit",
+    "Install compatible third-party JSON color themes from a link.": "Установите совместимые сторонние цветовые темы JSON по ссылке."
   }
 }
